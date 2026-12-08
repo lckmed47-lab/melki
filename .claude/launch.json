@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "melki",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "--port", "5173", "--strictPort", "--root", "C:/Users/HPG10/Documents/melki"],
+      "port": 5173
+    }
+  ]
+}
