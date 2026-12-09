@@ -132,6 +132,31 @@ function VisitSheet({ p, onClose }) {
   )
 }
 
+// Phone + WhatsApp for signed-in users, unless the owner hid the number
+function OwnerPhone({ listingId }) {
+  const { t, user } = useApp()
+  const nav = useNavigate()
+  const [c, setC] = useState(undefined)
+  useEffect(() => {
+    if (!user) return
+    let live = true
+    supabase.rpc('owner_contact', { p_listing: listingId }).then(({ data }) => live && setC(data || null))
+    return () => { live = false }
+  }, [user, listingId])
+  if (!user) return <button type="button" className="linkbtn" style={{ justifySelf: 'start' }} onClick={() => nav('/auth?next=/listing/' + listingId)}>{t('signInForPhone')}</button>
+  if (c === undefined) return null
+  if (!c) return <p className="note" style={{ margin: 0 }}>{t('phoneHidden')}</p>
+  return (
+    <div style={{ display: 'grid', gap: 8 }}>
+      <b dir="ltr" className="num" style={{ userSelect: 'all', color: 'var(--navy)', fontSize: 17, justifySelf: 'start' }}>{c.phone}</b>
+      <div className="two">
+        <a className="btn sec" href={'tel:' + c.phone.replace(/\s/g, '')}><Icon n="phone" s="sm" />{t('call')}</a>
+        <a className="btn okb" href={'https://wa.me/' + c.whatsapp} target="_blank" rel="noreferrer"><Icon n="chat" s="sm" />{t('whatsapp')}</a>
+      </div>
+    </div>
+  )
+}
+
 export async function getConversation(listingId, uid) {
   const { data } = await supabase.from('conversations').select('id').eq('listing_id', listingId).eq('seeker_id', uid).maybeSingle()
   if (data) return data.id
@@ -224,7 +249,7 @@ export default function Listing() {
           <span className="av">{initials(p.owner.full_name)}</span>
           <span style={{ flex: 1 }}><b>{p.owner.full_name}</b><br /><small className="note">{t('ownerLbl')} · {t('memberSince', { y: new Date(p.owner.created_at).getFullYear() })}</small></span>
           {p.owner.id_status === 'verified' && <span className="chip ok"><Icon n="check" s="sm" />{t('idOk')}</span>}
-        </div></div>}
+        </div>{!mine && <OwnerPhone listingId={p.id} />}</div>}
       </div>
       {mine || isAdmin ? (
         <div className="actions" style={{ gridTemplateColumns: '1fr 1fr' }}>

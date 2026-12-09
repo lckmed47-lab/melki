@@ -18,6 +18,7 @@ import OwnerDash from './pages/OwnerDash.jsx'
 import Publish from './pages/Publish.jsx'
 import Visits from './pages/Visits.jsx'
 import Admin from './pages/Admin.jsx'
+import ResetPassword from './pages/ResetPassword.jsx'
 
 function RequireAuth({ children, admin }) {
   const { session, profileLoading, isAdmin } = useApp()
@@ -35,12 +36,13 @@ function Shell() {
   const { toastMsg, onboarded } = useApp()
   const { pathname } = useLocation()
   const wide = pathname.startsWith('/admin')
-  if (!onboarded && pathname !== '/auth') return <div className="app"><Welcome /></div>
+  if (!onboarded && pathname !== '/auth' && pathname !== '/reset') return <div className="app"><Welcome /></div>
   return (
     <div className={`app ${wide ? 'wide' : ''}`}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/auth" element={<Auth />} />
+        <Route path="/reset" element={<ResetPassword />} />
         <Route path="/search" element={<Search />} />
         <Route path="/map" element={<MapPage />} />
         <Route path="/listing/:id" element={<Listing />} />

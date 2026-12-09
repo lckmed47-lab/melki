@@ -1,10 +1,60 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApp } from '../state.jsx'
 import { supabase, uploadFile } from '../lib/supabase.js'
 import { initials } from '../lib/format.js'
 import Icon from '../components/Icon.jsx'
 import { LANGS } from './Welcome.jsx'
+import { Toggle } from '../components/UI.jsx'
+
+const PHONE_RE = /^\+?[0-9 ]{9,16}$/
+
+// Name, phone (private unless shown) and account deletion
+function DetailsBox() {
+  const { t, profile, user, refreshProfile, toast, fail } = useApp()
+  const nav = useNavigate()
+  const [f, setF] = useState(null)
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [confirmDel, setConfirmDel] = useState(false)
+  useEffect(() => {
+    let live = true
+    supabase.rpc('my_private_profile').then(({ data }) => live && setF({ name: profile?.full_name || '', phone: data?.phone || '', show: data?.show_phone ?? true }))
+    return () => { live = false }
+  }, [profile?.full_name])
+  if (!f) return null
+  const save = async (e) => {
+    e.preventDefault()
+    const phone = f.phone.trim()
+    if (phone && !PHONE_RE.test(phone)) return setErr(t('phoneInvalid'))
+    setErr(''); setBusy(true)
+    const { error } = await supabase.from('profiles').update({ full_name: f.name.trim() || profile.full_name, phone: phone || null, show_phone: f.show }).eq('id', user.id)
+    setBusy(false)
+    if (error) return fail(error)
+    await refreshProfile(); toast(t('saved'))
+  }
+  const del = async () => {
+    setBusy(true)
+    const { error } = await supabase.rpc('delete_my_account')
+    if (error) { setBusy(false); return fail(error) }
+    await supabase.auth.signOut(); toast(t('accountDeleted')); nav('/', { replace: true })
+  }
+  return (
+    <form className="box" onSubmit={save}>
+      <h3><Icon n="user" />{t('editProfile')}</h3>
+      <div className="fld"><label htmlFor="p_name">{t('fullName')}</label><input id="p_name" className="inp" maxLength={80} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} autoComplete="name" /></div>
+      <div className="fld"><label htmlFor="p_phone">{t('phone')}</label>
+        <input id="p_phone" className="inp" type="tel" dir="ltr" inputMode="tel" placeholder={t('phoneHint')} value={f.phone} aria-invalid={!!err || undefined} aria-describedby={err ? 'p_phone_err' : undefined} onChange={(e) => { setErr(''); setF({ ...f, phone: e.target.value }) }} autoComplete="tel" />
+        {err && <span className="fld-err" id="p_phone_err" role="alert"><Icon n="x" s="sm" />{err}</span>}</div>
+      <Toggle on={f.show} onChange={(v) => setF({ ...f, show: v })}>{t('showPhone')}</Toggle>
+      <button className="btn pri" disabled={busy}>{t('save')}</button>
+      {confirmDel ? (
+        <div className="verdict bad" role="alert"><Icon n="trash" /><span><b>{t('deleteAccount')}</b>{t('deleteConfirm')}
+          <span style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}><button type="button" className="btn danger" disabled={busy} onClick={del}>{t('deleteYes')}</button><button type="button" className="btn ghost" onClick={() => setConfirmDel(false)}>{t('cancel')}</button></span></span></div>
+      ) : <button type="button" className="linkbtn" style={{ color: 'var(--bad)', justifySelf: 'start' }} onClick={() => setConfirmDel(true)}>{t('deleteAccount')}</button>}
+    </form>
+  )
+}
 
 export function IdentityBox() {
   const { t, profile, user, refreshProfile, fail } = useApp()
@@ -70,6 +120,7 @@ export default function Profile() {
               <button onClick={() => nav('/admin')}><Icon n="shield" /><span>{t('adminSpace')}</span><Icon n="chev" s="flip" /></button>
             </>}
           </div></div>}
+        {user && <DetailsBox />}
         {user && role === 'owner' && <IdentityBox />}
         {user && <div className="menu">
           <button onClick={() => nav('/alerts')}><Icon n="bell" /><span>{t('alerts')}</span><Icon n="chev" s="flip" /></button>
