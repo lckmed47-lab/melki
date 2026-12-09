@@ -2,6 +2,8 @@
 
 Plateforme de vente et location de biens immobiliers en Algérie (arabe, français, anglais).
 
+**Application en ligne : https://lckmed47-lab.github.io/melki/**
+
 - **Frontend** : React + Vite (PWA installable), Leaflet / OpenStreetMap
 - **Backend** : Supabase (Auth, Postgres + RLS, Storage, Realtime)
 
