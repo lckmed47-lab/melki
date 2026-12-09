@@ -103,3 +103,64 @@ body{background:#e6dccb}
   .app::before{display:none}
 }
 .banner .glass-panel .ic{position:static;width:16px;height:16px;inset:auto}
+
+/* =====================================================================
+   Liquid motion: glass floats like it is on water and catches the light.
+   - hover / touch: lifts on a soft spring, light sweeps across the surface
+   - idle: the notification badge, active nav icon and toasts bob gently
+   Only transform/opacity are animated (cheap); all of it stops with
+   prefers-reduced-motion.
+   ===================================================================== */
+:root{--spring:cubic-bezier(.34,1.56,.64,1);--float-t:420ms}
+
+/* float up on hover, sink slightly under the finger */
+.card,.mini,.box,.cat,.stat,.kpi,.qrow,.opt,.iconbtn,.round,.btn,.pillbtn,.chip.ver,.nav button .ic,.menu button{
+  transition:transform var(--float-t) var(--spring),box-shadow var(--float-t) ease,background-color 200ms ease,color 200ms ease}
+@media (hover:hover){
+  .card:hover,.mini:hover,.qrow:hover,.stat:hover,.kpi:hover{transform:translateY(-4px)}
+  .box:hover{transform:translateY(-2px)}
+  .cat:hover,.opt:hover,.iconbtn:hover,.round:hover,.btn:not([disabled]):hover,.pillbtn:hover{transform:translateY(-3px)}
+  .nav button:hover .ic{transform:translateY(-3px) scale(1.08)}
+}
+.card:active,.mini:active,.qrow:active,.stat:active,.kpi:active{transform:translateY(1px) scale(.985)}
+.cat:active,.opt:active,.iconbtn:active,.round:active,.btn:not([disabled]):active,.pillbtn:active{transform:translateY(1px) scale(.95)}
+.nav button:active .ic{transform:scale(.9)}
+
+/* specular sweep: a band of light crosses the glass on hover, focus and touch */
+.card,.cat,.btn,.iconbtn,.round:not(.gal-nav),.pillbtn,.stat,.kpi{position:relative;overflow:hidden}
+.toast,.round.gal-nav{overflow:hidden}
+/* gallery arrows stay centred vertically while floating */
+.round.gal-nav{transform:translateY(-50%)}
+@media (hover:hover){.round.gal-nav:hover{transform:translateY(calc(-50% - 3px))}}
+.round.gal-nav:active{transform:translateY(-50%) scale(.95)}
+.card::after,.cat::after,.btn::after,.iconbtn::after,.round::after,.pillbtn::after,.toast::after,.stat::after,.kpi::after{
+  content:"";position:absolute;inset:-20% auto -20% 0;width:45%;pointer-events:none;z-index:3;
+  background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.08) 30%,rgba(255,255,255,.55) 50%,rgba(255,255,255,.08) 70%,transparent 100%);
+  transform:translateX(-160%) skewX(-12deg);opacity:0}
+.card:hover::after,.cat:hover::after,.btn:not([disabled]):hover::after,.iconbtn:hover::after,.round:hover::after,.pillbtn:hover::after,.stat:hover::after,.kpi:hover::after,
+.card:focus-visible::after,.btn:focus-visible::after,.cat:focus-visible::after,
+.card:active::after,.cat:active::after,.btn:not([disabled]):active::after,.iconbtn:active::after,.round:active::after,.pillbtn:active::after{
+  animation:sheen 900ms cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes sheen{0%{transform:translateX(-160%) skewX(-12deg);opacity:0}15%{opacity:1}100%{transform:translateX(330%) skewX(-12deg);opacity:0}}
+[dir="rtl"] .card::after,[dir="rtl"] .cat::after,[dir="rtl"] .btn::after{animation-direction:normal}
+
+/* idle bobbing: things that ask for attention float on the surface */
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes bob-soft{0%,100%{transform:translateY(0) rotate(0)}33%{transform:translateY(-2px) rotate(-1deg)}66%{transform:translateY(1px) rotate(1deg)}}
+.dot{animation:bob 3.2s ease-in-out infinite}
+.nav button[aria-current="page"] .ic{animation:bob-soft 4.5s ease-in-out infinite}
+.hdr .iconbtn:has(.dot) .ic{animation:bob-soft 3.8s ease-in-out infinite}
+
+/* toasts: rise like a bubble, then keep floating, with one sweep of light */
+@keyframes rise{0%{transform:translateY(24px) scale(.96);opacity:0}60%{transform:translateY(-4px) scale(1.01);opacity:1}100%{transform:translateY(0) scale(1)}}
+.toast{animation:rise 520ms var(--spring) both,bob 3.6s ease-in-out 600ms infinite}
+.toast::after{animation:sheen 1.1s ease 300ms forwards}
+
+/* water-light shimmer on the active nav indicator */
+.nav button[aria-current="page"]::before{background:linear-gradient(90deg,var(--gold),#f3dcae,var(--gold));background-size:200% 100%;animation:shimmer 2.4s linear infinite}
+
+@media (prefers-reduced-motion: reduce){
+  .dot,.toast,.nav button[aria-current="page"] .ic,.hdr .iconbtn .ic,.nav button[aria-current="page"]::before{animation:none!important}
+  .card::after,.cat::after,.btn::after,.iconbtn::after,.round::after,.pillbtn::after,.toast::after,.stat::after,.kpi::after{display:none}
+  .card:hover,.mini:hover,.qrow:hover,.stat:hover,.kpi:hover,.box:hover,.cat:hover,.opt:hover,.iconbtn:hover,.round:hover,.btn:hover,.pillbtn:hover{transform:none}
+}
