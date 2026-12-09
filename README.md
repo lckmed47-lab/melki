@@ -17,11 +17,24 @@ Plateforme de vente et location de biens immobiliers en Algérie (arabe, frança
 - Comparaison de 2 à 3 biens, estimation de prix MELKI, calculateur de frais (achat / location)
 - Messagerie en temps réel et demandes de visite (jour + créneau)
 
+## Application Android
+- **APK** : https://github.com/lckmed47-lab/melki/releases/latest (construit gratuitement par GitHub Actions à chaque tag `v*`, workflow `android.yml`).
+- **iPhone** : ouvrir le site dans Safari → Partager → « Sur l'écran d'accueil ».
+- Signature : si les secrets `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` existent, l'APK est signé avec cette clé permanente ; sinon une clé de débogage (gardée en cache) est utilisée.
+
+## Gratuit de bout en bout
+- Site : GitHub Pages · Base de données, comptes, photos : Supabase (offre gratuite)
+- `keepalive.yml` lit la base tous les 3 jours pour éviter la mise en pause du projet gratuit.
+- Photos de démonstration : Wikimedia Commons (voir `public/demo/CREDITS.md`).
+
 ## Démarrer en local
 ```bash
 npm install
 npm run dev
+npm test        # tests unitaires (Vitest)
 ```
+
+Tests base de données : exécuter les blocs de `supabase/tests/*.sql` dans l'éditeur SQL Supabase (tout est annulé à la fin).
 
 ## Base de données
 Les migrations SQL sont dans `supabase/migrations/`. Les annonces de démonstration (`is_demo = true`) peuvent être supprimées depuis l'admin.

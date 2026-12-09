@@ -164,3 +164,6 @@ body{background:#e6dccb}
   .card::after,.cat::after,.btn::after,.iconbtn::after,.round::after,.pillbtn::after,.toast::after,.stat::after,.kpi::after{display:none}
   .card:hover,.mini:hover,.qrow:hover,.stat:hover,.kpi:hover,.box:hover,.cat:hover,.opt:hover,.iconbtn:hover,.round:hover,.btn:hover,.pillbtn:hover{transform:none}
 }
+.linkbtn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.bar select.inp{min-height:40px}
+a.note{display:inline-flex;align-items:center;min-height:40px}
