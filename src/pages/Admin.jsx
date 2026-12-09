@@ -11,17 +11,17 @@ import { Price, StatusChip, Loading, Empty } from '../components/UI.jsx'
 
 // Admin-only vocabulary, kept next to the panel
 const AT = {
-  fr: { overview: "Vue d'ensemble", review: 'Vérification', ids: 'Identités', listings: 'Annonces', users: 'Utilisateurs', prices: 'Prix de référence', exit: "Quitter l'admin",
+  fr: { reports: 'Signalements', kReports: 'Signalements ouverts', markDone: 'Marquer traité', noReports: 'Aucun signalement ouvert.', reporter: 'Signalé par', removeListing: "Supprimer l'annonce", overview: "Vue d'ensemble", review: 'Vérification', ids: 'Identités', listings: 'Annonces', users: 'Utilisateurs', prices: 'Prix de référence', exit: "Quitter l'admin",
     kListings: 'Annonces au total', kPublic: 'En ligne', kPending: 'À vérifier', kVerified: 'Vérifiées', kUsers: 'Utilisateurs', kOwners: 'Propriétaires', kIds: 'Identités en attente', kVisits: 'Visites (7 j)', kMsgs: 'Messages (7 j)', kSignups: 'Inscriptions (7 j)', kAlerts: 'Alertes actives', kDemo: 'Démos',
     byWilaya: 'Annonces par wilaya', byType: 'Par type', byStatus: 'Par statut', searchPh: 'Rechercher (commune, wilaya, nom)…', allStatus: 'Tous les statuts', role: 'Rôle', joined: 'Inscription', actions: 'Actions',
     refPrice: 'Prix / m² (DA)', saveAll: 'Enregistrer les prix', pricesSaved: 'Prix de référence enregistrés.', pricesNote: 'Ces prix de référence alimentent l’estimation MELKI, mélangés aux annonces publiées comparables. Vente : DA par m². Location : DA par m² et par mois.',
     approved: 'Annonce publiée.', rejectedMsg: 'Annonce refusée.', idDone: 'Identité mise à jour.', roleDone: 'Rôle mis à jour.', unverify: 'Retirer le badge', verify: 'Accorder le badge', open: 'Ouvrir', owner: 'Propriétaire', price: 'Prix', status: 'Statut', views: 'Vues', created: 'Créée', refuseId: 'Refuser', confirmDemo: 'Supprimer toutes les annonces de démonstration ?', none: 'Aucun résultat.' },
-  en: { overview: 'Overview', review: 'Review queue', ids: 'Identities', listings: 'Listings', users: 'Users', prices: 'Reference prices', exit: 'Leave admin',
+  en: { reports: 'Reports', kReports: 'Open reports', markDone: 'Mark handled', noReports: 'No open reports.', reporter: 'Reported by', removeListing: 'Delete listing', overview: 'Overview', review: 'Review queue', ids: 'Identities', listings: 'Listings', users: 'Users', prices: 'Reference prices', exit: 'Leave admin',
     kListings: 'Total listings', kPublic: 'Live', kPending: 'To review', kVerified: 'Verified', kUsers: 'Users', kOwners: 'Owners', kIds: 'IDs waiting', kVisits: 'Visits (7 d)', kMsgs: 'Messages (7 d)', kSignups: 'Sign-ups (7 d)', kAlerts: 'Active alerts', kDemo: 'Demo',
     byWilaya: 'Listings by province', byType: 'By type', byStatus: 'By status', searchPh: 'Search (municipality, province, name)…', allStatus: 'All statuses', role: 'Role', joined: 'Joined', actions: 'Actions',
     refPrice: 'Price / m² (DA)', saveAll: 'Save prices', pricesSaved: 'Reference prices saved.', pricesNote: 'These reference prices feed the MELKI estimate, blended with comparable published listings. Sale: DA per m². Rent: DA per m² per month.',
     approved: 'Listing published.', rejectedMsg: 'Listing rejected.', idDone: 'Identity updated.', roleDone: 'Role updated.', unverify: 'Remove badge', verify: 'Grant badge', open: 'Open', owner: 'Owner', price: 'Price', status: 'Status', views: 'Views', created: 'Created', refuseId: 'Decline', confirmDemo: 'Delete all demo listings?', none: 'No results.' },
-  ar: { overview: 'نظرة عامة', review: 'المراجعة', ids: 'الهويات', listings: 'الإعلانات', users: 'المستخدمون', prices: 'الأسعار المرجعية', exit: 'الخروج من الإدارة',
+  ar: { reports: 'البلاغات', kReports: 'بلاغات مفتوحة', markDone: 'تمت المعالجة', noReports: 'لا توجد بلاغات مفتوحة.', reporter: 'أبلغ عنه', removeListing: 'حذف الإعلان', overview: 'نظرة عامة', review: 'المراجعة', ids: 'الهويات', listings: 'الإعلانات', users: 'المستخدمون', prices: 'الأسعار المرجعية', exit: 'الخروج من الإدارة',
     kListings: 'مجموع الإعلانات', kPublic: 'منشورة', kPending: 'للمراجعة', kVerified: 'موثقة', kUsers: 'المستخدمون', kOwners: 'الملاك', kIds: 'هويات في الانتظار', kVisits: 'زيارات (7 أيام)', kMsgs: 'رسائل (7 أيام)', kSignups: 'تسجيلات (7 أيام)', kAlerts: 'تنبيهات نشطة', kDemo: 'تجريبية',
     byWilaya: 'الإعلانات حسب الولاية', byType: 'حسب النوع', byStatus: 'حسب الحالة', searchPh: 'بحث (بلدية، ولاية، اسم)…', allStatus: 'كل الحالات', role: 'الدور', joined: 'التسجيل', actions: 'إجراءات',
     refPrice: 'السعر / م² (دج)', saveAll: 'حفظ الأسعار', pricesSaved: 'تم حفظ الأسعار المرجعية.', pricesNote: 'تُستعمل هذه الأسعار في تقدير MELKI مع الإعلانات المشابهة المنشورة. البيع: دج للمتر المربع. الكراء: دج للمتر المربع شهرياً.',
@@ -68,6 +68,7 @@ function Overview({ a, go }) {
     <div className="kpis">
       {k(s.pending, a.kPending, () => go('review'), s.pending > 0)}
       {k(s.id_pending, a.kIds, () => go('ids'), s.id_pending > 0)}
+      {k(s.reports_open || 0, a.kReports, () => go('reports'), s.reports_open > 0)}
       {k(s.public, a.kPublic, () => go('listings'))}
       {k(s.verified, a.kVerified, () => go('listings'))}
       {k(s.listings, a.kListings, () => go('listings'))}
@@ -167,6 +168,38 @@ function Identities({ a, refresh }) {
         <button className="btn danger" style={{ padding: '8px 12px' }} onClick={() => set(p, 'rejected')}>{a.refuseId}</button>
         <button className="btn okb" style={{ padding: '8px 12px' }} onClick={() => set(p, 'verified')}><Icon n="check" s="sm" />{t('validate')}</button>
       </div></div>)) : <Empty icon="id">{t('noQueue')}</Empty>}
+  </>
+}
+
+function Reports({ a, refresh }) {
+  const { t, lang, toast, fail } = useApp()
+  const [list, setList] = useState(null)
+  const [reload, setReload] = useState(0)
+  useEffect(() => {
+    let live = true
+    supabase.from('reports').select('*, listing:listings(id, type, rooms, wilaya, commune, deal, price, photos, status), reporter:profiles!reports_reporter_id_fkey(id, full_name)')
+      .eq('status', 'open').order('created_at').then(({ data }) => live && setList(data || []))
+    return () => { live = false }
+  }, [reload])
+  const done = () => { setReload((n) => n + 1); refresh() }
+  const close = async (r) => { const { error } = await supabase.from('reports').update({ status: 'done' }).eq('id', r.id); if (error) fail(error); else done() }
+  const removeListing = async (r) => { const { error } = await supabase.from('listings').delete().eq('id', r.listing_id); if (error) fail(error); else { toast(t('deleted')); done() } }
+  return <>
+    <h2 className="disp">{a.reports}</h2>
+    {list === null ? <Loading /> : list.length ? list.map((r) => (
+      <div key={r.id} className="qrow">
+        <div className="top">
+          {r.listing && <div className="th"><Cover p={r.listing} /></div>}
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <b>{r.listing ? title(r.listing, t, lang) : '#' + r.listing_id}</b>
+            <div><span className="chip bad"><Icon n="flag" s="sm" />{t('r_' + r.reason)}</span></div>
+            {r.note && <p className="note" style={{ margin: '4px 0 0' }}>“{r.note}”</p>}
+            <div className="note">{a.reporter}: {r.reporter?.full_name || '—'} · {dfmt(r.created_at, t)}</div>
+          </div>
+          <a className="opt" href={'#/listing/' + r.listing_id} target="_blank" rel="noreferrer">{a.open}</a>
+        </div>
+        <div className="two"><button className="btn danger" onClick={() => removeListing(r)}><Icon n="trash" s="sm" />{a.removeListing}</button><button className="btn okb" onClick={() => close(r)}><Icon n="check" s="sm" />{a.markDone}</button></div>
+      </div>)) : <Empty icon="check">{a.noReports}</Empty>}
   </>
 }
 
@@ -278,7 +311,7 @@ export default function Admin() {
   const [counts, setCounts] = useState({})
   const refresh = useCallback(() => { supabase.rpc('admin_stats').then(({ data }) => data && setCounts(data)) }, [])
   useEffect(() => { refresh() }, [refresh])
-  const items = [['overview', 'chart', a.overview], ['review', 'shield', a.review, counts.pending], ['ids', 'id', a.ids, counts.id_pending], ['listings', 'building', a.listings], ['users', 'users', a.users], ['prices', 'tag', a.prices]]
+  const items = [['overview', 'chart', a.overview], ['review', 'shield', a.review, counts.pending], ['ids', 'id', a.ids, counts.id_pending], ['reports', 'flag', a.reports, counts.reports_open], ['listings', 'building', a.listings], ['users', 'users', a.users], ['prices', 'tag', a.prices]]
   return (
     <div className="adm">
       <aside>
@@ -291,6 +324,7 @@ export default function Admin() {
         {tab === 'overview' && <Overview a={a} go={go} />}
         {tab === 'review' && <Review a={a} refresh={refresh} />}
         {tab === 'ids' && <Identities a={a} refresh={refresh} />}
+        {tab === 'reports' && <Reports a={a} refresh={refresh} />}
         {tab === 'listings' && <Listings a={a} refresh={refresh} />}
         {tab === 'users' && <Users a={a} />}
         {tab === 'prices' && <Prices a={a} />}

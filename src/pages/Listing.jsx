@@ -132,6 +132,30 @@ function VisitSheet({ p, onClose }) {
   )
 }
 
+function ReportSheet({ p, onClose }) {
+  const { t, user, toast, fail } = useApp()
+  const [reason, setReason] = useState('fake')
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+  const send = async () => {
+    setBusy(true)
+    const { error } = await supabase.from('reports').insert({ listing_id: p.id, reporter_id: user.id, reason, note: note.trim() })
+    setBusy(false)
+    if (error) return error.code === '23505' ? (toast(t('reportDup')), onClose()) : fail(error)
+    toast(t('reportSent')); onClose()
+  }
+  return (
+    <Sheet onClose={onClose} label={t('reportTitle')}>
+      <h3>{t('reportTitle')}</h3>
+      <div style={{ display: 'grid', gap: 8 }} role="radiogroup" aria-label={t('reportTitle')}>
+        {['fake', 'wrong_price', 'sold', 'abuse', 'other'].map((r) => <button key={r} type="button" role="radio" aria-checked={reason === r} className="slot" aria-pressed={reason === r} onClick={() => setReason(r)}><Icon n="flag" />{t('r_' + r)}</button>)}
+      </div>
+      <div className="fld"><label htmlFor="rnote">{t('note')}</label><textarea id="rnote" className="inp" rows="2" maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} /></div>
+      <button className="btn danger wide" disabled={busy} onClick={send}><Icon n="flag" s="sm" />{t('reportSend')}</button>
+    </Sheet>
+  )
+}
+
 // Phone + WhatsApp for signed-in users, unless the owner hid the number
 function OwnerPhone({ listingId }) {
   const { t, user } = useApp()
@@ -176,6 +200,7 @@ export default function Listing() {
   const [est, setEst] = useState(null)
   const [more, setMore] = useState(false)
   const [visit, setVisit] = useState(false)
+  const [reporting, setReporting] = useState(false)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -250,6 +275,7 @@ export default function Listing() {
           <span style={{ flex: 1 }}><b>{p.owner.full_name}</b><br /><small className="note">{t('ownerLbl')} · {t('memberSince', { y: new Date(p.owner.created_at).getFullYear() })}</small></span>
           {p.owner.id_status === 'verified' && <span className="chip ok"><Icon n="check" s="sm" />{t('idOk')}</span>}
         </div>{!mine && <OwnerPhone listingId={p.id} />}</div>}
+        {!mine && p.status !== 'pending' && <button type="button" className="linkbtn" style={{ color: 'var(--muted)', justifySelf: 'center', display: 'flex', gap: 6, alignItems: 'center', minHeight: 44 }} onClick={needAuth(() => setReporting(true))}><Icon n="flag" s="sm" />{t('report')}</button>}
       </div>
       {mine || isAdmin ? (
         <div className="actions" style={{ gridTemplateColumns: '1fr 1fr' }}>
@@ -264,6 +290,7 @@ export default function Listing() {
         </div>
       ) : null}
       {visit && <VisitSheet p={p} onClose={() => setVisit(false)} />}
+      {reporting && <ReportSheet p={p} onClose={() => setReporting(false)} />}
     </div>
   )
 }
