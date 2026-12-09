@@ -1,19 +1,7 @@
-// Wilayas covered at launch, with map centers and communes (FR key → AR label).
+// All 58 wilayas with Arabic/French names, map centre and communes (built by scripts/build-algeria.mjs).
 // The French name is the value stored in the database.
-export const WILAYAS = [
-  { name: 'Alger', ar: 'الجزائر', en: 'Algiers', lat: 36.7538, lng: 3.0588,
-    communes: [['Hydra', 'حيدرة'], ['Bab Ezzouar', 'باب الزوار'], ['Chéraga', 'الشراقة'], ['Kouba', 'القبة'], ['Bir Mourad Raïs', 'بئر مراد رايس'], ['Dely Ibrahim', 'دالي إبراهيم'], ['El Biar', 'الأبيار']] },
-  { name: 'Oran', ar: 'وهران', en: 'Oran', lat: 35.6971, lng: -0.6337,
-    communes: [['Bir El Djir', 'بئر الجير'], ['Es Senia', 'السانية'], ['Akid Lotfi', 'العقيد لطفي'], ['Canastel', 'كاناستال'], ['Arzew', 'أرزيو']] },
-  { name: 'Sidi Bel Abbès', ar: 'سيدي بلعباس', en: 'Sidi Bel Abbès', lat: 35.1899, lng: -0.6308,
-    communes: [['Centre-ville', 'وسط المدينة'], ['Sidi Djillali', 'سيدي الجيلالي'], ['Rocher', 'الروشي'], ['Benhamouda', 'بن حمودة'], ['Sidi Lahcen', 'سيدي لحسن']] },
-  { name: 'Constantine', ar: 'قسنطينة', en: 'Constantine', lat: 36.365, lng: 6.6147,
-    communes: [['Ali Mendjeli', 'علي منجلي'], ['Sidi Mabrouk', 'سيدي مبروك'], ['El Khroub', 'الخروب']] },
-  { name: 'Tlemcen', ar: 'تلمسان', en: 'Tlemcen', lat: 34.8783, lng: -1.315,
-    communes: [['Imama', 'إمامة'], ['Kiffane', 'الكيفان'], ['Mansourah', 'المنصورة']] },
-  { name: 'Blida', ar: 'البليدة', en: 'Blida', lat: 36.47, lng: 2.8277,
-    communes: [['Ouled Yaïch', 'أولاد يعيش'], ['Boufarik', 'بوفاريك'], ['Centre', 'وسط المدينة']] },
-]
+import ALGERIA from './algeria.json'
+export const WILAYAS = ALGERIA
 export const wilaya = (name) => WILAYAS.find((w) => w.name === name)
 export const wName = (name, lang) => { const w = wilaya(name); return w ? (w[lang] || w.name) : name }
 export const cName = (wil, com, lang) => {
