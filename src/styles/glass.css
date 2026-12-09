@@ -63,7 +63,7 @@ body{background:#e6dccb}
 
 /* ---------- photos with text: dark glass panel under the words ---------- */
 .glass-photo{position:relative;overflow:hidden;border-radius:22px;isolation:isolate}
-.glass-photo > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.glass-photo > img:not(.logo){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .glass-photo .glass-panel{background:var(--g-navy-2);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:1px solid rgba(255,255,255,.2);box-shadow:var(--g-shadow-dark);border-radius:18px;color:var(--white);text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .banner.glass-photo{height:170px;background:none}
 .banner .glass-panel{position:absolute;inset-inline-start:12px;top:12px;bottom:12px;width:62%;padding:14px;display:grid;align-content:space-between;justify-items:start}
@@ -167,3 +167,37 @@ body{background:#e6dccb}
 .linkbtn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 .bar select.inp{min-height:40px}
 a.note{display:inline-flex;align-items:center;min-height:40px}
+
+/* =====================================================================
+   Screen transitions: tabs cross-fade with a soft rise, going deeper
+   slides in from the reading direction, going back slides the other way.
+   Transform/opacity only; none with reduced motion.
+   ===================================================================== */
+.page{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.page-fade{animation:page-fade 280ms cubic-bezier(.2,.7,.2,1) both}
+.page-forward{animation:page-in 380ms cubic-bezier(.22,1,.36,1) both}
+.page-back{animation:page-back 380ms cubic-bezier(.22,1,.36,1) both}
+@keyframes page-fade{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes page-in{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes page-back{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+[dir="rtl"] .page-forward{animation-name:page-in-rtl}
+[dir="rtl"] .page-back{animation-name:page-back-rtl}
+@keyframes page-in-rtl{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+@keyframes page-back-rtl{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+/* content inside a new screen settles one beat later, like it is floating in */
+.page-forward .sheetbody,.page-forward .pad > *:first-child{animation:settle 520ms 80ms cubic-bezier(.22,1,.36,1) both}
+@keyframes settle{from{opacity:.0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){
+  .page-fade,.page-forward,.page-back,.page-forward .sheetbody,.page-forward .pad > *:first-child{animation:none}
+}
+
+/* =====================================================================
+   Arabic display type: Reem Kufi (geometric kufi) for titles,
+   Aref Ruqaa (ruqʿa calligraphy) for the brand voice; Tajawal stays for body.
+   ===================================================================== */
+:root{--f-ar-title:"Reem Kufi","El Messiri","Tajawal",Tahoma,sans-serif;--f-ar-brand:"Aref Ruqaa","Amiri","Times New Roman",serif}
+[dir="rtl"] .disp,[dir="rtl"] .bar h1,[dir="rtl"] .dt,[dir="rtl"] .box h3,[dir="rtl"] .sec h2,[dir="rtl"] .sheet h3,[dir="rtl"] .adm h2,[dir="rtl"] .adm h3,[dir="rtl"] .empty b{font-family:var(--f-ar-title);font-weight:600;letter-spacing:0}
+[dir="rtl"] .splash .tag{font-family:var(--f-ar-brand);font-size:25px;line-height:1.5}
+[dir="rtl"] .banner .glass-panel b{font-family:var(--f-ar-brand);font-size:23px;line-height:1.35;font-weight:700}
+[dir="rtl"] .splash .sub{font-family:var(--f-ar-title);font-size:14px}
+[dir="rtl"] .price,[dir="rtl"] .dp{font-family:var(--f-ar-title);font-weight:700}

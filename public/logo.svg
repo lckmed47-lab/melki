@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="MELKI">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7e6bd"/>
+      <stop offset=".45" stop-color="#d4b277"/>
+      <stop offset=".75" stop-color="#b08a4b"/>
+      <stop offset="1" stop-color="#8a6430"/>
+    </linearGradient>
+    <linearGradient id="gl" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fbeecb"/>
+      <stop offset="1" stop-color="#c9a46a"/>
+    </linearGradient>
+    <linearGradient id="gd" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a98149"/>
+      <stop offset="1" stop-color="#7d5a2a"/>
+    </linearGradient>
+  </defs>
+  <!-- crown -->
+  <path d="M102 27 L105 9 L113 18 L120 3 L127 18 L135 9 L138 27 Z" fill="url(#g)"/>
+  <rect x="101" y="27" width="38" height="5" rx="2" fill="url(#g)"/>
+  <!-- crest: outer and inner rims -->
+  <path d="M120 230 L50 184 L50 82 Q50 64 68 62 L80 62 Q92 34 120 34 Q148 34 160 62 L172 62 Q190 64 190 82 L190 184 Z" fill="none" stroke="url(#g)" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M120 219 L60 179 L60 86 Q60 73 72 72 L86 72 Q96 46 120 46 Q144 46 154 72 L168 72 Q180 73 180 86 L180 179 Z" fill="none" stroke="url(#g)" stroke-width="2.4" stroke-linejoin="round" opacity=".85"/>
+  <!-- towers with lit and shaded faces -->
+  <path d="M106 158 L106 78 L122 70 L122 158 Z" fill="url(#gl)"/>
+  <path d="M122 158 L122 70 L135 76 L135 158 Z" fill="url(#gd)"/>
+  <path d="M84 162 L84 108 L96 102 L96 162 Z" fill="url(#gl)"/>
+  <path d="M96 162 L96 102 L105 106 L105 162 Z" fill="url(#gd)"/>
+  <path d="M138 162 L138 102 L150 96 L150 162 Z" fill="url(#gl)"/>
+  <path d="M150 162 L150 96 L159 100 L159 162 Z" fill="url(#gd)"/>
+  <!-- house -->
+  <path d="M120 130 L172 170 L68 170 Z" fill="#0f1f45"/>
+  <path d="M66 172 L120 128 L174 172" fill="none" stroke="url(#g)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="143" y="134" width="8" height="18" fill="url(#g)"/>
+  <rect x="112" y="148" width="7" height="7" fill="url(#g)"/><rect x="121" y="148" width="7" height="7" fill="url(#g)"/>
+  <rect x="112" y="157" width="7" height="7" fill="url(#g)"/><rect x="121" y="157" width="7" height="7" fill="url(#g)"/>
+  <!-- infinity ribbon -->
+  <path d="M120 194 C100 172 74 168 66 186 C58 204 86 214 120 194 C154 174 184 170 192 186 C200 204 168 214 120 194 Z" fill="none" stroke="url(#g)" stroke-width="5" stroke-linejoin="round"/>
+  <!-- key: trefoil bow, shaft, bit -->
+  <circle cx="42" cy="186" r="9" fill="none" stroke="url(#g)" stroke-width="5"/>
+  <circle cx="54" cy="176" r="9" fill="none" stroke="url(#g)" stroke-width="5"/>
+  <circle cx="54" cy="196" r="9" fill="none" stroke="url(#g)" stroke-width="5"/>
+  <rect x="62" y="182" width="136" height="8" rx="3" fill="url(#g)"/>
+  <rect x="74" y="179" width="5" height="14" rx="1.5" fill="url(#g)"/><rect x="82" y="179" width="5" height="14" rx="1.5" fill="url(#g)"/>
+  <path d="M176 190 L176 206 L183 206 L183 199 L189 199 L189 208 L197 208 L197 190 Z" fill="url(#g)"/>
+</svg>

@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { App as NativeApp } from '@capacitor/app'
 import { Capacitor } from '@capacitor/core'
 import { useApp } from './state.jsx'
@@ -49,14 +49,30 @@ function useAndroidBack() {
   }, [pathname, nav])
 }
 
+// How the next screen arrives: tabs cross-fade, going deeper slides in, going back slides out
+function useTransitionKind(pathname) {
+  const navType = useNavigationType()
+  const prev = useRef(pathname)
+  const kind = useRef('fade')
+  if (prev.current !== pathname) {
+    const bothTabs = WITH_NAV.includes(prev.current) && WITH_NAV.includes(pathname)
+    kind.current = bothTabs ? 'fade' : navType === 'POP' ? 'back' : 'forward'
+    prev.current = pathname
+  }
+  return kind.current
+}
+
 function Shell() {
   const { toastMsg, onboarded } = useApp()
   const { pathname } = useLocation()
   useAndroidBack()
+  const kind = useTransitionKind(pathname)
+  const pageKey = pathname.startsWith('/admin') ? '/admin' : pathname
   const wide = pathname.startsWith('/admin')
   if (!onboarded && pathname !== '/auth' && pathname !== '/reset') return <div className="app"><Welcome /></div>
   return (
     <div className={`app ${wide ? 'wide' : ''}`}>
+      <div className={`page page-${kind}`} key={pageKey}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/auth" element={<Auth />} />
@@ -77,6 +93,7 @@ function Shell() {
         <Route path="/admin/*" element={<RequireAuth admin><Admin /></RequireAuth>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </div>
       {WITH_NAV.includes(pathname) && <BottomNav />}
       {toastMsg && <div className="toast" role="status"><Icon n="check" /><span>{toastMsg}</span></div>}
     </div>

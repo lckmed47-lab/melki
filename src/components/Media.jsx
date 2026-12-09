@@ -73,13 +73,5 @@ function Chevron({ back }) {
   return <svg className="ic sm flip" viewBox="0 0 24 24" aria-hidden="true"><path d={back ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} /></svg>
 }
 
-export const LOGO = (
-  <svg viewBox="0 0 120 120" width="112" height="112" aria-hidden="true">
-    <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f3dcae" /><stop offset=".5" stopColor="#c9a46a" /><stop offset="1" stopColor="#8f6a35" /></linearGradient></defs>
-    <g fill="none" stroke="url(#lg)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
-      <path d="M60 8l40 14v30c0 28-18 48-40 58C38 100 20 80 20 52V22z" /><path d="M50 10l4-7 6 5 6-5 4 7" />
-      <path d="M42 58V30h10v28M56 58V22h10v36M70 58V34h9v24" /><path d="M34 66l26-18 26 18" /><path d="M40 64v20h40V64" />
-      <rect x="55" y="70" width="10" height="9" /><circle cx="34" cy="92" r="7" /><path d="M41 92h46M78 92v7M84 92v5" />
-    </g>
-  </svg>
-)
+// Brand mark (crest, crown, towers, house, key) — vector file in public/logo.svg
+export const LOGO = <img className="logo" src={(import.meta.env.BASE_URL || './') + 'logo.svg'} width="132" height="132" alt="MELKI" />
