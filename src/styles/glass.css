@@ -201,3 +201,14 @@ a.note{display:inline-flex;align-items:center;min-height:40px}
 [dir="rtl"] .banner .glass-panel b{font-family:var(--f-ar-brand);font-size:23px;line-height:1.35;font-weight:700}
 [dir="rtl"] .splash .sub{font-family:var(--f-ar-title);font-size:14px}
 [dir="rtl"] .price,[dir="rtl"] .dp{font-family:var(--f-ar-title);font-weight:700}
+
+/* ---------- iPhone: installed app under the status bar, install guide ---------- */
+@media (display-mode: standalone){
+  .app{border-top:env(safe-area-inset-top,0px) solid #0f1f45}
+}
+.ios-hint{margin-bottom:14px;gap:10px}
+.ios-hint h3{gap:10px}
+.ios-hint ol{margin:0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:s}
+.ios-hint li{display:flex;gap:10px;align-items:center;font-size:14px;counter-increment:s}
+.ios-hint li::before{content:counter(s);width:22px;height:22px;border-radius:50%;background:var(--navy);color:var(--white);font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.ios-ic{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.8);display:grid;place-items:center;color:#2b6fd6;flex:none}

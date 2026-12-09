@@ -4,6 +4,7 @@ import { useApp } from '../state.jsx'
 import { WILAYAS } from '../lib/geo.js'
 import { searchListings, loadFilters, saveFilters, DEFAULT_FILTERS } from '../lib/query.js'
 import Icon from '../components/Icon.jsx'
+import IosInstall from '../components/IosInstall.jsx'
 import { ListingCard, CompareBar, Loading, Empty, SkeletonCards } from '../components/UI.jsx'
 
 export default function Home() {
@@ -44,6 +45,7 @@ export default function Home() {
           </form>
         </header>
         <div className="pad">
+          <IosInstall />
           <div className="cats">
             {[['all', 'grid', 'all'], ['apt', 'building', 'apts'], ['shop', 'store', 'shops'], ['villa', 'villa', 'villas']].map(([k, ic, l]) => (
               <button key={k} className="cat" aria-pressed={type === k} onClick={() => setType(k)}><Icon n={ic} s="lg" />{t(l)}</button>
