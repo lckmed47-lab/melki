@@ -7,7 +7,7 @@ import Icon from '../components/Icon.jsx'
 import { LANGS } from './Welcome.jsx'
 import { Toggle } from '../components/UI.jsx'
 
-export const APK_URL = 'https://github.com/lckmed47-lab/melki/releases/latest'
+export const APK_URL = 'https://github.com/lckmed47-lab/melki/releases/latest/download/melki.apk'
 
 // Android download, iPhone install tip and photo credits
 export function AppLinks() {
