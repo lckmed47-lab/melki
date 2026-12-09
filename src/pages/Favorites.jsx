@@ -5,13 +5,16 @@ import { LISTING_COLS } from '../lib/query.js'
 import { ListingCard, CompareBar, Empty, Loading } from '../components/UI.jsx'
 
 export default function Favorites() {
-  const { t, favs } = useApp()
+  const { t, favs, favsReady } = useApp()
   const [list, setList] = useState(null)
+  const key = [...favs].sort((a, b) => a - b).join(',')
   useEffect(() => {
-    const ids = [...favs]
-    if (!ids.length) { setList([]); return }
-    supabase.from('listings').select(LISTING_COLS).in('id', ids).then(({ data }) => setList(data || []))
-  }, [favs])
+    if (!favsReady) return
+    if (!key) { setList([]); return }
+    let live = true
+    supabase.from('listings').select(LISTING_COLS).in('id', key.split(',').map(Number)).then(({ data }) => live && setList(data || []))
+    return () => { live = false }
+  }, [key, favsReady])
   return (
     <>
       <div className="bar"><h1>{t('favs')}</h1></div>

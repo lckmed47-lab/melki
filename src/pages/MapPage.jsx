@@ -41,6 +41,8 @@ export default function MapPage() {
     return () => { live = false }
   }, [sel])
 
+  // build each pin icon once; react-leaflet re-renders markers whose icon object changes
+  const icons = useMemo(() => new Map(all.map((p) => [p.id, [pinIcon(p, false), pinIcon(p, true)]])), [all])
   const inZone = useMemo(() => (zone ? all.filter((p) => distanceM(zone, p) <= r) : null), [zone, r, all])
   const nearMe = () => {
     if (!navigator.geolocation) return toast(t('geoErr'))
@@ -66,7 +68,7 @@ export default function MapPage() {
           {fly && <FlyTo center={fly.c} zoom={fly.z} />}
           {zone && <Circle center={[zone.lat, zone.lng]} radius={r} pathOptions={{ color: '#0f1f45', dashArray: '6 6', fillOpacity: 0.08 }} />}
           {all.map((p) => (
-            <Marker key={p.id} position={[p.lat, p.lng]} icon={pinIcon(p, sel?.id === p.id)} opacity={inZone && !inZone.includes(p) ? 0.35 : 1}
+            <Marker key={p.id} position={[p.lat, p.lng]} icon={icons.get(p.id)[sel?.id === p.id ? 1 : 0]} opacity={inZone && !inZone.includes(p) ? 0.35 : 1}
               eventHandlers={{ click: (e) => { L.DomEvent.stopPropagation(e); setSel(p) } }} />
           ))}
           {amen && Object.entries(amen).map(([k, a]) => <Marker key={k} position={[a.lat, a.lng]} icon={amenIcon(k)} interactive={false} />)}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useApp } from '../state.jsx'
 import { supabase } from '../lib/supabase.js'
 import Icon from '../components/Icon.jsx'
@@ -7,15 +8,20 @@ import { LOGO } from '../components/Media.jsx'
 export const LANGS = [['ar', 'العربية'], ['fr', 'Français'], ['en', 'English']]
 
 export default function Welcome() {
-  const { t, lang, setLang, finishOnboarding, profile, refreshProfile } = useApp()
+  const { t, lang, setLang, finishOnboarding, profile, refreshProfile, fail } = useApp()
+  const nav = useNavigate()
+  const loc = useLocation()
   const [role, setRole] = useState(() => { try { return localStorage.getItem('melki:wantRole') || 'seeker' } catch { return 'seeker' } })
   const start = async () => {
     try { localStorage.setItem('melki:wantRole', role) } catch { /* ignore */ }
     if (profile && profile.role !== 'admin' && profile.role !== role) {
-      await supabase.from('profiles').update({ role }).eq('id', profile.id); await refreshProfile()
+      const { error } = await supabase.from('profiles').update({ role }).eq('id', profile.id)
+      if (error) return fail(error)
+      await refreshProfile()
     }
     finishOnboarding()
-    window.location.hash = role === 'owner' ? '#/owner' : '#/'
+    // keep a shared link (e.g. #/listing/42) instead of always going home
+    nav(loc.pathname !== '/' ? loc.pathname + loc.search : role === 'owner' ? '/owner' : '/', { replace: true })
   }
   return (
     <div className="scr"><div className="splash">

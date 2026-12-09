@@ -321,3 +321,6 @@ input[type=range]{width:100%;accent-color:var(--navy)}
   .adm aside button{white-space:nowrap;padding:8px 10px}
   .adm main{padding:14px}
 }
+
+/* keyboard focus on labels that wrap a visually hidden file input */
+label:focus-within{outline:2px solid var(--gold);outline-offset:2px}

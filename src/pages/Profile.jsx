@@ -37,11 +37,15 @@ export function IdentityBox() {
 }
 
 export default function Profile() {
-  const { t, lang, setLang, user, profile, role, refreshProfile, isAdmin, compare } = useApp()
+  const { t, lang, setLang, user, profile, role, refreshProfile, isAdmin, compare, fail } = useApp()
   const nav = useNavigate()
   const setRole = async (r) => {
     if (!profile) return nav('/auth?next=/profile')
-    if (!isAdmin) { await supabase.from('profiles').update({ role: r }).eq('id', profile.id); await refreshProfile() }
+    if (!isAdmin) {
+      const { error } = await supabase.from('profiles').update({ role: r }).eq('id', profile.id)
+      if (error) return fail(error)
+      await refreshProfile()
+    }
     nav(r === 'owner' ? '/owner' : '/')
   }
   return (

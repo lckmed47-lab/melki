@@ -1,7 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from './lib/supabase.js'
 import { translate } from './lib/i18n.js'
 
+export const PROFILE_COLS = 'id, full_name, role, id_status, lang, created_at'
 const Ctx = createContext(null)
 export const useApp = () => useContext(Ctx)
 
@@ -15,6 +16,7 @@ export function AppProvider({ children }) {
   const [session, setSession] = useState(undefined) // undefined = still loading
   const [profile, setProfile] = useState(null)
   const [favs, setFavs] = useState(new Set())
+  const [favsReady, setFavsReady] = useState(false)
   const [compare, setCompare] = useState(() => ls.get('compare', []))
   const [unread, setUnread] = useState(0)
   const [toastMsg, setToastMsg] = useState(null)
@@ -31,7 +33,7 @@ export function AppProvider({ children }) {
   }, [profile])
   const finishOnboarding = () => { setOnboarded(true); ls.set('onboarded', true) }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.lang = lang
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
   }, [lang])
@@ -43,10 +45,13 @@ export function AppProvider({ children }) {
   }, [])
 
   const uid = session?.user?.id
+  const uidRef = useRef(uid)
+  uidRef.current = uid
+  const [profileLoading, setProfileLoading] = useState(true)
   const refreshProfile = useCallback(async () => {
-    if (!uid) { setProfile(null); return }
-    const { data } = await supabase.from('profiles').select('*').eq('id', uid).single()
-    setProfile(data)
+    if (!uid) { setProfile(null); setProfileLoading(false); return }
+    const { data } = await supabase.from('profiles').select(PROFILE_COLS).eq('id', uid).maybeSingle()
+    if (uidRef.current === uid) { setProfile(data); setProfileLoading(false) }
   }, [uid])
 
   const refreshUnread = useCallback(async () => {
@@ -56,42 +61,44 @@ export function AppProvider({ children }) {
   }, [uid])
 
   useEffect(() => {
+    if (session === undefined) return
+    setProfile(null); setProfileLoading(!!uid); setFavsReady(!uid)
     refreshProfile(); refreshUnread()
     if (!uid) { setFavs(new Set()); return }
-    supabase.from('favorites').select('listing_id').then(({ data }) => setFavs(new Set((data || []).map((r) => r.listing_id))))
+    let live = true
+    supabase.from('favorites').select('listing_id').then(({ data }) => { if (live) { setFavs(new Set((data || []).map((r) => r.listing_id))); setFavsReady(true) } })
     const ch = supabase.channel('notif-' + uid)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${uid}` }, () => refreshUnread())
       .subscribe()
-    return () => { supabase.removeChannel(ch) }
-  }, [uid, refreshProfile, refreshUnread])
+    return () => { live = false; supabase.removeChannel(ch) }
+  }, [uid, session === undefined, refreshProfile, refreshUnread]) // eslint-disable-line react-hooks/exhaustive-deps -- rerun only when the signed-in user changes
 
   const toggleFav = useCallback(async (id) => {
     if (!uid) return false
     const has = favs.has(id)
-    const next = new Set(favs); has ? next.delete(id) : next.add(id); setFavs(next)
+    const flip = (add) => setFavs((cur) => { const n = new Set(cur); add ? n.add(id) : n.delete(id); return n })
+    flip(!has)
     const { error } = has
       ? await supabase.from('favorites').delete().eq('user_id', uid).eq('listing_id', id)
       : await supabase.from('favorites').insert({ user_id: uid, listing_id: id })
-    if (error) { fail(error); setFavs(favs) } else if (!has) toast(translate(lang, 'favAdded'))
+    if (error) { fail(error); flip(has) } else if (!has) toast(translate(lang, 'favAdded'))
     return true
   }, [uid, favs, fail, toast, lang])
 
   const toggleCompare = useCallback((id) => {
-    setCompare((c) => {
-      let n
-      if (c.includes(id)) n = c.filter((x) => x !== id)
-      else if (c.length >= 3) { toast(translate(lang, 'cmpMax')); return c }
-      else n = [...c, id]
-      ls.set('compare', n); return n
-    })
-  }, [toast, lang])
+    let n
+    if (compare.includes(id)) n = compare.filter((x) => x !== id)
+    else if (compare.length >= 3) { toast(translate(lang, 'cmpMax')); return }
+    else n = [...compare, id]
+    setCompare(n); ls.set('compare', n)
+  }, [compare, toast, lang])
   const clearCompare = () => { setCompare([]); ls.set('compare', []) }
 
   const role = profile?.role || 'seeker'
   const value = useMemo(() => ({
-    lang, setLang, t, session, user: session?.user || null, profile, role, refreshProfile, isAdmin: role === 'admin',
-    favs, toggleFav, compare, toggleCompare, clearCompare, unread, refreshUnread, toast, fail, toastMsg,
+    lang, setLang, t, session, user: session?.user || null, profile, role, refreshProfile, profileLoading, isAdmin: role === 'admin',
+    favs, favsReady, toggleFav, compare, toggleCompare, clearCompare, unread, refreshUnread, toast, fail, toastMsg,
     onboarded, finishOnboarding,
-  }), [lang, setLang, t, session, profile, role, refreshProfile, favs, toggleFav, compare, toggleCompare, unread, refreshUnread, toast, fail, toastMsg, onboarded])
+  }), [lang, setLang, t, session, profile, role, refreshProfile, profileLoading, favs, favsReady, toggleFav, compare, toggleCompare, unread, refreshUnread, toast, fail, toastMsg, onboarded])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

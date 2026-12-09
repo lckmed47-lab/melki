@@ -20,9 +20,9 @@ import Visits from './pages/Visits.jsx'
 import Admin from './pages/Admin.jsx'
 
 function RequireAuth({ children, admin }) {
-  const { session, profile, isAdmin } = useApp()
+  const { session, profileLoading, isAdmin } = useApp()
   const loc = useLocation()
-  if (session === undefined || (session && !profile)) return <Loading />
+  if (session === undefined || (session && profileLoading)) return <Loading />
   if (!session) return <Navigate to={'/auth?next=' + encodeURIComponent(loc.pathname)} replace />
   if (admin && !isAdmin) return <Navigate to="/" replace />
   return children

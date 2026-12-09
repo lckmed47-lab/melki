@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { useApp } from '../state.jsx'
+import { useApp, PROFILE_COLS } from '../state.jsx'
 import { supabase, signedUrl } from '../lib/supabase.js'
 import { WILAYAS, wName } from '../lib/geo.js'
 import { money, fmt, title, place, dfmt, legal, DOC_KEYS, priceVerdict, verdictCls, initials } from '../lib/format.js'
@@ -28,12 +28,21 @@ const AT = {
     approved: 'تم نشر الإعلان.', rejectedMsg: 'تم رفض الإعلان.', idDone: 'تم تحديث الهوية.', roleDone: 'تم تحديث الدور.', unverify: 'سحب الشارة', verify: 'منح الشارة', open: 'فتح', owner: 'المالك', price: 'السعر', status: 'الحالة', views: 'مشاهدات', created: 'تاريخ الإنشاء', refuseId: 'رفض', confirmDemo: 'حذف كل الإعلانات التجريبية؟', none: 'لا توجد نتائج.' },
 }
 
-function FileLink({ bucket, path, label }) {
-  const { fail } = useApp()
-  if (!path) return null
+// Opens a private file through a short-lived signed URL. For identity documents the path
+// is fetched with the admin-only RPC, since profiles no longer expose id_doc_path.
+function FileLink({ bucket, path, ownerId, label }) {
+  const { fail, t } = useApp()
+  if (!path && !ownerId) return null
   const open = async () => {
     const w = window.open('', '_blank') // open first so popup blockers allow it
-    try { const url = await signedUrl(bucket, path); if (w) w.location.href = url; else window.location.href = url } catch (e) { if (w) w.close(); fail(e) }
+    if (w) w.opener = null // the document must not be able to control the admin tab
+    try {
+      let p = path
+      if (!p) { const { data, error } = await supabase.rpc('admin_id_doc', { p: ownerId }); if (error) throw error; p = data }
+      if (!p) throw new Error(t('noFile'))
+      const url = await signedUrl(bucket, p)
+      if (w) w.location.href = url; else window.location.href = url
+    } catch (e) { if (w) w.close(); fail(e) }
   }
   return <button type="button" className="filebtn" onClick={open}><Icon n="doc" s="sm" />{label}</button>
 }
@@ -109,7 +118,7 @@ function ReviewCard({ p, a, onDone }) {
       <div className="tblwrap"><table className="tbl"><tbody>{DOC_KEYS.map((k) => (
         <tr key={k}><td><b>{t('d_' + k)}</b></td><td>{p.docs?.[k] ? <span className="chip ok">{t('present')}</span> : <span className="chip muted">{t('missing')}</span>}</td>
           <td>{p.docs?.files?.[k] ? <FileLink bucket="listing-docs" path={p.docs.files[k]} label={t('viewFile')} /> : <span className="note">{t('noFile')}</span>}</td></tr>))}
-        <tr><td><b>{t('ownerId')}</b></td><td>{p.owner?.id_status}</td><td>{p.owner?.id_doc_path ? <FileLink bucket="identity" path={p.owner.id_doc_path} label={t('viewFile')} /> : <span className="note">{t('noFile')}</span>}</td></tr>
+        <tr><td><b>{t('ownerId')}</b></td><td>{p.owner?.id_status}</td><td>{p.owner && p.owner.id_status !== 'none' ? <FileLink bucket="identity" ownerId={p.owner.id} label={t('viewFile')} /> : <span className="note">{t('noFile')}</span>}</td></tr>
       </tbody></table></div>
       {p.description && <p className="note" style={{ margin: 0, whiteSpace: 'pre-line' }}>{p.description}</p>}
       {rejecting ? (
@@ -132,7 +141,7 @@ function Review({ a, refresh }) {
   const { t } = useApp()
   const [list, setList] = useState(null)
   const load = useCallback(() => {
-    supabase.from('listings').select('*, owner:profiles!listings_owner_id_fkey(id, full_name, id_status, id_doc_path, created_at)').eq('status', 'pending').order('created_at').then(({ data }) => setList(data || []))
+    supabase.from('listings').select('*, owner:profiles!listings_owner_id_fkey(id, full_name, id_status, created_at)').eq('status', 'pending').order('created_at').then(({ data }) => setList(data || []))
     refresh()
   }, [refresh])
   useEffect(() => { load() }, [load])
@@ -145,7 +154,7 @@ function Review({ a, refresh }) {
 function Identities({ a, refresh }) {
   const { t, toast, fail } = useApp()
   const [list, setList] = useState(null)
-  const load = useCallback(() => { supabase.from('profiles').select('*').eq('id_status', 'pending').order('created_at').then(({ data }) => setList(data || [])); refresh() }, [refresh])
+  const load = useCallback(() => { supabase.from('profiles').select(PROFILE_COLS).eq('id_status', 'pending').order('created_at').then(({ data }) => setList(data || [])); refresh() }, [refresh])
   useEffect(() => { load() }, [load])
   const set = async (p, s) => { const { error } = await supabase.from('profiles').update({ id_status: s }).eq('id', p.id); if (error) fail(error); else { toast(a.idDone); load() } }
   return <>
@@ -154,7 +163,7 @@ function Identities({ a, refresh }) {
       <div key={p.id} className="qrow"><div className="top">
         <span className="av">{initials(p.full_name)}</span>
         <div style={{ flex: 1 }}><b>{p.full_name}</b><div className="note">{t(p.role === 'owner' ? 'owner' : 'seeker')} · {dfmt(p.created_at, t)}</div></div>
-        <FileLink bucket="identity" path={p.id_doc_path} label={t('viewFile')} />
+        <FileLink bucket="identity" ownerId={p.id} label={t('viewFile')} />
         <button className="btn danger" style={{ padding: '8px 12px' }} onClick={() => set(p, 'rejected')}>{a.refuseId}</button>
         <button className="btn okb" style={{ padding: '8px 12px' }} onClick={() => set(p, 'verified')}><Icon n="check" s="sm" />{t('validate')}</button>
       </div></div>)) : <Empty icon="id">{t('noQueue')}</Empty>}
@@ -168,13 +177,16 @@ function Listings({ a, refresh }) {
   const [st, setSt] = useState('all')
   const [wil, setWil] = useState('all')
   const [confirmDemo, setConfirmDemo] = useState(false)
-  const load = useCallback(() => {
+  const [reload, setReload] = useState(0)
+  const load = useCallback(() => setReload((n) => n + 1), [])
+  useEffect(() => {
+    let live = true
     let query = supabase.from('listings').select(LISTING_COLS).order('created_at', { ascending: false }).limit(300)
     if (st !== 'all') query = query.eq('status', st)
     if (wil !== 'all') query = query.eq('wilaya', wil)
-    query.then(({ data }) => setList(data || []))
-  }, [st, wil])
-  useEffect(() => { load() }, [load])
+    query.then(({ data }) => live && setList(data || []))
+    return () => { live = false }
+  }, [st, wil, reload])
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase()
     return (list || []).filter((p) => !s || [p.commune, p.wilaya, p.address, p.owner?.full_name, String(p.id)].join(' ').toLowerCase().includes(s))
@@ -185,9 +197,9 @@ function Listings({ a, refresh }) {
   return <>
     <h2 className="disp">{a.listings}</h2>
     <div className="toolbar">
-      <input className="inp" placeholder={a.searchPh} value={q} onChange={(e) => setQ(e.target.value)} />
-      <select className="inp" value={st} onChange={(e) => setSt(e.target.value)}><option value="all">{a.allStatus}</option>{['pending', 'available', 'rented', 'sold', 'rejected'].map((s) => <option key={s} value={s}>{t(s)}</option>)}</select>
-      <select className="inp" value={wil} onChange={(e) => setWil(e.target.value)}><option value="all">{t('wilaya')}: {t('any')}</option>{WILAYAS.map((w) => <option key={w.name} value={w.name}>{w[lang] || w.name}</option>)}</select>
+      <input className="inp" aria-label={a.searchPh} placeholder={a.searchPh} value={q} onChange={(e) => setQ(e.target.value)} />
+      <select className="inp" aria-label={a.status} value={st} onChange={(e) => setSt(e.target.value)}><option value="all">{a.allStatus}</option>{['pending', 'available', 'rented', 'sold', 'rejected'].map((s) => <option key={s} value={s}>{t(s)}</option>)}</select>
+      <select className="inp" aria-label={t('wilaya')} value={wil} onChange={(e) => setWil(e.target.value)}><option value="all">{t('wilaya')}: {t('any')}</option>{WILAYAS.map((w) => <option key={w.name} value={w.name}>{w[lang] || w.name}</option>)}</select>
       {confirmDemo ? <><span className="note">{a.confirmDemo}</span><button className="btn danger" onClick={delDemo}>{t('yesDelete')}</button><button className="opt" onClick={() => setConfirmDemo(false)}>{t('cancel')}</button></>
         : <button className="btn ghost" onClick={() => setConfirmDemo(true)}><Icon n="trash" s="sm" />{t('removeDemo')}</button>}
     </div>
@@ -200,7 +212,7 @@ function Listings({ a, refresh }) {
           <td className="wrap"><b>{title(p, t, lang)}</b>{p.is_demo && <> <span className="chip muted">{t('demoListing')}</span></>}</td>
           <td className="num"><Price p={p} /></td>
           <td>{p.owner?.full_name || '—'}</td>
-          <td><select value={p.status} onChange={(e) => patch(p, { status: e.target.value, ...(e.target.value === 'rejected' ? { reject_reason: p.reject_reason || '—' } : {}) })}>{['pending', 'available', 'rented', 'sold', 'rejected'].map((s) => <option key={s} value={s}>{t(s)}</option>)}</select></td>
+          <td><select aria-label={a.status} value={p.status} onChange={(e) => patch(p, { status: e.target.value, ...(e.target.value === 'rejected' ? { reject_reason: p.reject_reason || '—' } : {}) })}>{['pending', 'available', 'rented', 'sold', 'rejected'].map((s) => <option key={s} value={s}>{t(s)}</option>)}</select></td>
           <td><button className={`chip ${p.verified ? 'ver' : 'muted'}`} onClick={() => patch(p, { verified: !p.verified })}><Icon n="shield" s="sm" />{p.verified ? a.unverify : a.verify}</button></td>
           <td className="num">{p.views}</td>
           <td>{dfmt(p.created_at, t)}</td>
@@ -215,20 +227,20 @@ function Users({ a }) {
   const { t, toast, fail, user } = useApp()
   const [list, setList] = useState(null)
   const [q, setQ] = useState('')
-  const load = () => supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(500).then(({ data }) => setList(data || []))
+  const load = () => supabase.from('profiles').select(PROFILE_COLS).order('created_at', { ascending: false }).limit(500).then(({ data }) => setList(data || []))
   useEffect(() => { load() }, [])
   const patch = async (p, v) => { const { error } = await supabase.from('profiles').update(v).eq('id', p.id); if (error) fail(error); else { toast(a.roleDone); load() } }
-  const shown = (list || []).filter((p) => !q.trim() || p.full_name.toLowerCase().includes(q.trim().toLowerCase()))
+  const shown = (list || []).filter((p) => !q.trim() || (p.full_name || '').toLowerCase().includes(q.trim().toLowerCase()))
   return <>
     <h2 className="disp">{a.users}</h2>
-    <div className="toolbar"><input className="inp" placeholder={a.searchPh} value={q} onChange={(e) => setQ(e.target.value)} /></div>
+    <div className="toolbar"><input className="inp" aria-label={a.searchPh} placeholder={a.searchPh} value={q} onChange={(e) => setQ(e.target.value)} /></div>
     {list === null ? <Loading /> : <div className="tblwrap"><table className="tbl">
       <thead><tr><th>{t('fullName')}</th><th>{a.role}</th><th>{t('ownerId')}</th><th>{t('language')}</th><th>{a.joined}</th></tr></thead>
       <tbody>{shown.map((p) => (
         <tr key={p.id}>
           <td><span style={{ display: 'flex', gap: 8, alignItems: 'center' }}><span className="av" style={{ width: 30, height: 30, fontSize: 11 }}>{initials(p.full_name)}</span><b>{p.full_name}</b></span></td>
-          <td><select value={p.role} disabled={p.id === user.id} onChange={(e) => patch(p, { role: e.target.value })}>{['seeker', 'owner', 'admin'].map((r) => <option key={r} value={r}>{r === 'admin' ? t('admin') : t(r)}</option>)}</select></td>
-          <td><select value={p.id_status} onChange={(e) => patch(p, { id_status: e.target.value })}>{['none', 'pending', 'verified', 'rejected'].map((s) => <option key={s} value={s}>{s}</option>)}</select> {p.id_doc_path && <FileLink bucket="identity" path={p.id_doc_path} label={t('viewFile')} />}</td>
+          <td><select aria-label={a.role} value={p.role} disabled={p.id === user.id} onChange={(e) => patch(p, { role: e.target.value })}>{['seeker', 'owner', 'admin'].map((r) => <option key={r} value={r}>{r === 'admin' ? t('admin') : t(r)}</option>)}</select></td>
+          <td><select aria-label={t('ownerId')} value={p.id_status} onChange={(e) => patch(p, { id_status: e.target.value })}>{['none', 'pending', 'verified', 'rejected'].map((s) => <option key={s} value={s}>{s}</option>)}</select> {p.id_status !== 'none' && <FileLink bucket="identity" ownerId={p.id} label={t('viewFile')} />}</td>
           <td>{p.lang}</td>
           <td>{dfmt(p.created_at, t)}</td>
         </tr>))}</tbody></table></div>}
@@ -250,7 +262,7 @@ function Prices({ a }) {
     <div className="tblwrap"><table className="tbl">
       <thead><tr><th>{t('wilaya')}</th>{cols.map(([ty, d]) => <th key={ty + d}>{t(ty)} · {t(d)}</th>)}</tr></thead>
       <tbody>{WILAYAS.map((w) => <tr key={w.name}><td><b>{w[lang] || w.name}</b></td>{cols.map(([ty, d]) => (
-        <td key={ty + d}><input className="num" style={{ width: 96 }} inputMode="numeric" value={get(w.name, ty, d)?.price_m2 ?? ''} onChange={(e) => set(w.name, ty, d, e.target.value.replace(/\D/g, ''))} /></td>))}</tr>)}</tbody>
+        <td key={ty + d}><input className="num" style={{ width: 96 }} inputMode="numeric" aria-label={`${w.name} ${t(ty)} ${t(d)}`} value={get(w.name, ty, d)?.price_m2 ?? ''} onChange={(e) => set(w.name, ty, d, e.target.value.replace(/\D/g, ''))} /></td>))}</tr>)}</tbody>
     </table></div>
     <button className="btn pri" style={{ justifySelf: 'start' }} onClick={save}>{a.saveAll}</button>
   </>

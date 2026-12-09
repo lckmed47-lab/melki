@@ -43,7 +43,7 @@ export default function Alerts() {
     else if (n.kind === 'visit_request') nav('/visits')
     else if (n.listing_id) nav('/listing/' + n.listing_id)
   }
-  const del = async (id) => { const { error } = await supabase.from('saved_searches').delete().eq('id', id); if (error) fail(error); else setSearches(searches.filter((s) => s.id !== id)) }
+  const del = async (id) => { const { error } = await supabase.from('saved_searches').delete().eq('id', id); if (error) fail(error); else setSearches((cur) => cur.filter((s) => s.id !== id)) }
 
   return (
     <>

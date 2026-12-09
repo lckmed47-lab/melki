@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet'
 import L from 'leaflet'
@@ -14,15 +14,20 @@ const EMPTY = { type: 'apt', deal: 'sale', wilaya: 'Sidi Bel Abbès', commune: '
 const pinIcon = L.divIcon({ className: '', html: '<span style="display:block;width:22px;height:22px;border-radius:50% 50% 50% 0;background:#0f1f45;border:3px solid #e8d4b4;transform:translate(-50%,-100%) rotate(-45deg)"></span>', iconSize: [0, 0] })
 
 function Clicks({ onPick }) { useMapEvents({ click: (e) => onPick(e.latlng) }); return null }
-function Recenter({ lat, lng }) { const m = useMap(); useEffect(() => { m.setView([lat, lng], m.getZoom()) }, [lat, lng, m]); return null }
+// Move the view only when the wilaya changes, never when the user drops the pin
+function Recenter({ lat, lng, k }) {
+  const m = useMap(), first = useRef(true)
+  useEffect(() => { if (first.current) { first.current = false; return } m.setView([lat, lng], 14) }, [k]) // eslint-disable-line react-hooks/exhaustive-deps -- recenter only when the wilaya changes
+  return null
+}
 
-function Picker({ value, onPick, center }) {
+function Picker({ value, onPick, center, home, wil }) {
   // center follows the chosen wilaya; the pin itself does not move the view
   return (
     <div className="pickmap">
       <MapContainer center={center} zoom={14} style={{ height: '100%' }}>
         <TileLayer attribution="&copy; OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-        <Clicks onPick={onPick} /><Recenter lat={center[0]} lng={center[1]} />
+        <Clicks onPick={onPick} /><Recenter lat={home[0]} lng={home[1]} k={wil} />
         {value.lat != null && <Marker position={[value.lat, value.lng]} icon={pinIcon} />}
       </MapContainer>
     </div>
@@ -41,14 +46,20 @@ export default function Publish() {
 
   useEffect(() => {
     if (!id) { setD(EMPTY); setStep(0); return }
+    let live = true
     supabase.from('listings').select('*').eq('id', id).single().then(({ data, error }) => {
+      if (!live) return
       if (error || !data || data.owner_id !== user.id) return nav('/owner')
       setD({ ...EMPTY, ...data, docs: { ...EMPTY.docs, ...data.docs, files: data.docs?.files || {} }, price: String(data.price) })
     })
+    return () => { live = false }
   }, [id, user.id, nav])
   useEffect(() => {
     if (!d || step !== 4) return
-    estimateFor({ ...d, docs: d.docs }, id ? Number(id) : null).then(setEst).catch(() => setEst(null))
+    let live = true
+    setEst(null)
+    estimateFor({ ...d, docs: d.docs }, id ? Number(id) : null).then((e) => live && setEst(e)).catch(() => {})
+    return () => { live = false }
   }, [step, d?.area, d?.type, d?.deal, d?.wilaya]) // eslint-disable-line
 
   if (!d) return <Loading />
@@ -114,7 +125,7 @@ export default function Publish() {
           </div>
           <div className="fld"><label htmlFor="daddr">{t('address')}</label><input id="daddr" className="inp" value={d.address} onChange={(e) => up('address', e.target.value)} /></div>
           <span className="note">{t('pinHint')}</span>
-          <Picker value={d} center={d.lat != null ? [d.lat, d.lng] : [w.lat, w.lng]} onPick={(ll) => setD((x) => ({ ...x, lat: ll.lat, lng: ll.lng }))} />
+          <Picker value={d} center={d.lat != null ? [d.lat, d.lng] : [w.lat, w.lng]} home={[w.lat, w.lng]} wil={d.wilaya} onPick={(ll) => setD((x) => ({ ...x, lat: ll.lat, lng: ll.lng }))} />
         </>}
 
         {step === 2 && <>

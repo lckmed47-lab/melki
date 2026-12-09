@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useApp } from '../state.jsx'
 import Icon from './Icon.jsx'
@@ -20,7 +21,7 @@ export function ListingCard({ p }) {
   const fav = favs.has(p.id), cm = compare.includes(p.id)
   const stop = (fn) => (e) => { e.stopPropagation(); fn() }
   return (
-    <div className="card" role="link" tabIndex={0} onClick={() => nav('/listing/' + p.id)} onKeyDown={(e) => e.key === 'Enter' && nav('/listing/' + p.id)}>
+    <div className="card" role="link" tabIndex={0} onClick={() => nav('/listing/' + p.id)} onKeyDown={(e) => e.target === e.currentTarget && e.key === 'Enter' && nav('/listing/' + p.id)}>
       <div className="media"><Cover p={p} />
         <div className="tl">
           <span className="chip deal">{p.deal === 'sale' ? t('forSale') : t('forRent')}</span>
@@ -87,10 +88,20 @@ export function BottomNav() {
   )
 }
 
-export function Sheet({ onClose, children }) {
+export function Sheet({ onClose, children, label }) {
+  const ref = useRef()
+  const close = useRef(onClose)
+  close.current = onClose
+  useEffect(() => {
+    const prev = document.activeElement
+    ref.current?.focus()
+    const onKey = (e) => { if (e.key === 'Escape') close.current() }
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('keydown', onKey); prev?.focus?.() }
+  }, [])
   return (
     <div className="ov" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="sheet" role="dialog" aria-modal="true"><span className="grab" />{children}</div>
+      <div className="sheet" role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} ref={ref}><span className="grab" />{children}</div>
     </div>
   )
 }

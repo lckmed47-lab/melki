@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useApp } from '../state.jsx'
 import { supabase } from '../lib/supabase.js'
 import { title, place, dfmt, initials } from '../lib/format.js'
@@ -15,28 +15,38 @@ export default function Chat() {
   const [conv, setConv] = useState(undefined)
   const [msgs, setMsgs] = useState([])
   const [text, setText] = useState('')
+  const [sending, setSending] = useState(false)
   const end = useRef()
 
   useEffect(() => {
-    supabase.from('conversations').select(CONV_COLS).eq('id', id).maybeSingle().then(({ data }) => setConv(data))
-    supabase.from('messages').select('*').eq('conversation_id', id).order('created_at').then(({ data }) => setMsgs(data || []))
+    let live = true
+    setConv(undefined); setMsgs([])
+    supabase.from('conversations').select(CONV_COLS).eq('id', id).maybeSingle().then(({ data }) => live && setConv(data))
+    // merge history with any realtime message that arrived first
+    supabase.from('messages').select('*').eq('conversation_id', id).order('created_at').then(({ data }) => live && setMsgs((cur) => {
+      const seen = new Set((data || []).map((m) => m.id))
+      return [...(data || []), ...cur.filter((m) => !seen.has(m.id))]
+    }))
     const ch = supabase.channel('chat-' + id)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${id}` },
         (payload) => setMsgs((m) => (m.some((x) => x.id === payload.new.id) ? m : [...m, payload.new])))
       .subscribe()
-    return () => { supabase.removeChannel(ch) }
+    return () => { live = false; supabase.removeChannel(ch) }
   }, [id])
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [msgs])
 
   const send = async (kind = 'text', body = text, data = {}) => {
-    if (kind === 'text' && !body.trim()) return
-    const { data: row, error } = await supabase.from('messages').insert({ conversation_id: Number(id), sender_id: user.id, kind, body: body.trim(), data }).select().single()
-    if (error) return fail(error)
-    setMsgs((m) => (m.some((x) => x.id === row.id) ? m : [...m, row])); if (kind === 'text') setText('')
+    if (sending || (kind === 'text' && !body.trim())) return
+    setSending(true)
+    try {
+      const { data: row, error } = await supabase.from('messages').insert({ conversation_id: Number(id), sender_id: user.id, kind, body: body.trim(), data }).select().single()
+      if (error) return fail(error)
+      setMsgs((m) => (m.some((x) => x.id === row.id) ? m : [...m, row])); if (kind === 'text') setText('')
+    } finally { setSending(false) }
   }
 
   if (conv === undefined) return <Loading />
-  if (!conv) { nav('/inbox'); return null }
+  if (!conv || !conv.listing) return <Navigate to="/inbox" replace />
   const p = conv.listing, other = conv.seeker_id === user.id ? conv.owner : conv.seeker
   const tm = (d) => new Date(d).toTimeString().slice(0, 5)
   return (
@@ -64,8 +74,8 @@ export default function Chat() {
       </div></div>
       <form className="composer" onSubmit={(e) => { e.preventDefault(); send() }}>
         {p.lat != null && <button type="button" className="iconbtn" aria-label={t('shareLoc')} onClick={() => send('location', place(p, lang) + (p.address ? ' · ' + p.address : ''), { lat: p.lat, lng: p.lng })}><Icon n="pin" /></button>}
-        <input placeholder={t('typeMsg')} value={text} onChange={(e) => setText(e.target.value)} />
-        <button className="iconbtn go" aria-label="send"><Icon n="send" s="flip" /></button>
+        <input placeholder={t('typeMsg')} aria-label={t('typeMsg')} maxLength={4000} value={text} onChange={(e) => setText(e.target.value)} />
+        <button className="iconbtn go" aria-label="send" disabled={sending}><Icon n="send" s="flip" /></button>
       </form>
     </>
   )

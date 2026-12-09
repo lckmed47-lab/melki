@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Navigate, useSearchParams } from 'react-router-dom'
 import { useApp } from '../state.jsx'
 import { supabase } from '../lib/supabase.js'
 import { Bar } from '../components/UI.jsx'
@@ -7,16 +7,17 @@ import { LOGO } from '../components/Media.jsx'
 
 export default function Auth() {
   const { t, lang, user } = useApp()
-  const nav = useNavigate()
   const [sp] = useSearchParams()
-  const next = sp.get('next') || '/'
+  // only allow in-app paths like /listing/12 (no //host, no backslashes)
+  const rawNext = sp.get('next') || '/'
+  const next = /^\/[A-Za-z0-9/_-]*$/.test(rawNext) ? rawNext : '/'
   const [mode, setMode] = useState('in')
   const [form, setForm] = useState({ name: '', email: '', pw: '' })
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState(null)
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
-  if (user) { setTimeout(() => nav(next, { replace: true })); return null }
+  if (user) return <Navigate to={next} replace />
 
   const submit = async (e) => {
     e.preventDefault(); setBusy(true); setMsg(null)
@@ -24,7 +25,6 @@ export default function Auth() {
       if (mode === 'in') {
         const { error } = await supabase.auth.signInWithPassword({ email: form.email.trim(), password: form.pw })
         if (error) throw error
-        nav(next, { replace: true })
       } else {
         let role = 'seeker'; try { role = localStorage.getItem('melki:wantRole') || 'seeker' } catch { /* ignore */ }
         const { data, error } = await supabase.auth.signUp({
@@ -32,8 +32,7 @@ export default function Auth() {
           options: { data: { full_name: form.name.trim(), role, lang }, emailRedirectTo: window.location.origin + window.location.pathname },
         })
         if (error) throw error
-        if (data.session) nav(next, { replace: true })
-        else { setMsg({ ok: true, text: t('checkEmail') }); setMode('in') }
+        if (!data.session) { setMsg({ ok: true, text: t('checkEmail') }); setMode('in') }
       }
     } catch (err) { setMsg({ ok: false, text: t('err', { m: err.message }) }) }
     setBusy(false)
@@ -45,10 +44,10 @@ export default function Auth() {
       <div className="scr"><form className="pad" style={{ display: 'grid', gap: 14 }} onSubmit={submit}>
         <div style={{ display: 'grid', justifyItems: 'center', background: 'var(--navy)', borderRadius: 20, padding: 16 }}>{LOGO}</div>
         <p className="note" style={{ margin: 0 }}>{t('authNeeded')}</p>
-        {msg && <div className={msg.ok ? 'okmsg' : 'err'}>{msg.text}</div>}
+        {msg && <div className={msg.ok ? 'okmsg' : 'err'} role={msg.ok ? 'status' : 'alert'}>{msg.text}</div>}
         {mode === 'up' && <div className="fld"><label htmlFor="name">{t('fullName')}</label><input id="name" className="inp" required value={form.name} onChange={set('name')} autoComplete="name" /></div>}
-        <div className="fld"><label htmlFor="email">{t('email')}</label><input id="email" type="email" className="inp" required value={form.email} onChange={set('email')} autoComplete="email" /></div>
-        <div className="fld"><label htmlFor="pw">{t('password')}</label><input id="pw" type="password" className="inp" required minLength={8} value={form.pw} onChange={set('pw')} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} />{mode === 'up' && <small className="note">{t('pwHint')}</small>}</div>
+        <div className="fld"><label htmlFor="email">{t('email')}</label><input id="email" type="email" dir="ltr" className="inp" required value={form.email} onChange={set('email')} autoComplete="email" /></div>
+        <div className="fld"><label htmlFor="pw">{t('password')}</label><input id="pw" type="password" dir="ltr" className="inp" required minLength={8} value={form.pw} onChange={set('pw')} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} />{mode === 'up' && <small className="note">{t('pwHint')}</small>}</div>
         <button className="btn pri wide" disabled={busy}>{busy ? t('loading') : mode === 'in' ? t('signIn') : t('signUp')}</button>
         <button type="button" className="linkbtn" onClick={() => { setMode(mode === 'in' ? 'up' : 'in'); setMsg(null) }}>{mode === 'in' ? `${t('noAccount')} ${t('signUp')}` : t('haveAccount')}</button>
       </form></div>

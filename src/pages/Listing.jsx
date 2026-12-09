@@ -57,8 +57,10 @@ export function EstimateBox({ p, e }) {
 
 function CostBox({ p }) {
   const { t, lang } = useApp()
-  const [c, setC] = useState({ reg: 5, pub: 1, notary: 1, agency: 0, adv: 12, dep: 1, lease: 15000 })
-  const inp = (k, label) => <input inputMode="decimal" value={c[k]} aria-label={label} onChange={(e) => setC({ ...c, [k]: parseFloat(e.target.value.replace(',', '.')) || 0 })} />
+  // keep what the user types ("2," or "") and parse only for the maths
+  const [raw, setRaw] = useState({ reg: '5', pub: '1', notary: '1', agency: '0', adv: '12', dep: '1', lease: 15000 })
+  const c = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, parseFloat(String(v).replace(',', '.')) || 0]))
+  const inp = (k, label) => <input inputMode="decimal" value={raw[k]} aria-label={label} onChange={(e) => setRaw({ ...raw, [k]: e.target.value.replace(/[^0-9.,]/g, '') })} />
   let rows
   if (p.deal === 'sale') {
     const items = ['reg', 'pub', 'notary', 'agency'].map((k) => [k, (p.price * c[k]) / 100])
@@ -134,8 +136,10 @@ export async function getConversation(listingId, uid) {
   const { data } = await supabase.from('conversations').select('id').eq('listing_id', listingId).eq('seeker_id', uid).maybeSingle()
   if (data) return data.id
   const { data: c, error } = await supabase.from('conversations').insert({ listing_id: listingId, seeker_id: uid }).select('id').single()
-  if (error) return null
-  return c.id
+  if (!error) return c.id
+  // a parallel tap may have created it first (unique listing_id + seeker_id)
+  const { data: again } = await supabase.from('conversations').select('id').eq('listing_id', listingId).eq('seeker_id', uid).maybeSingle()
+  return again ? again.id : null
 }
 
 export default function Listing() {
@@ -147,6 +151,7 @@ export default function Listing() {
   const [est, setEst] = useState(null)
   const [more, setMore] = useState(false)
   const [visit, setVisit] = useState(false)
+  const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     let live = true
@@ -163,12 +168,15 @@ export default function Listing() {
   }, [id])
 
   if (p === undefined) return <Loading />
-  if (p === null) return <><div className="bar"><button className="iconbtn" onClick={() => nav('/')}><Icon n="back" s="flip" /></button></div><Empty>{t('noRes')}</Empty></>
+  if (p === null) return <><div className="bar"><button className="iconbtn" aria-label={t('back')} onClick={() => nav('/')}><Icon n="back" s="flip" /></button></div><Empty>{t('noRes')}</Empty></>
 
   const fav = favs.has(p.id), cm = compare.includes(p.id), mine = user && p.owner_id === user.id
   const needAuth = (fn) => () => (user ? fn() : nav('/auth?next=/listing/' + p.id))
   const contact = async () => {
+    if (busy) return
+    setBusy(true)
     const c = await getConversation(p.id, user.id)
+    setBusy(false)
     if (c) nav('/chat/' + c); else fail(new Error('conversation'))
   }
   const evText = (e) => e.kind === 'status' ? t('ev_status', { s: t(e.data.to) }) : e.kind === 'price' ? t('ev_price', { a: money(e.data.from, lang), b: money(e.data.to, lang) }) : t('ev_' + e.kind)
@@ -205,7 +213,7 @@ export default function Listing() {
             : <div className="spec"><Icon n="car" s="lg" /><b>{p.garage ? t('yes') : t('no')}</b><small>{t('garage')}</small></div>}
         </div>
         {desc && <div className="box"><h3>{t('description')}</h3><p style={{ whiteSpace: 'pre-line' }}>{more || desc.length < 160 ? desc : desc.slice(0, 150) + '…'}</p>
-          {desc.length >= 160 && <button style={{ fontWeight: 700, color: 'var(--navy)', justifySelf: 'center', display: 'flex', gap: 4, alignItems: 'center' }} onClick={() => setMore(!more)}>{more ? t('readLess') : t('readMore')} <Icon n="down" s="sm" /></button>}</div>}
+          {desc.length >= 160 && <button style={{ fontWeight: 700, color: 'var(--navy)', justifySelf: 'center', display: 'flex', gap: 4, alignItems: 'center' }} aria-expanded={more} onClick={() => setMore(!more)}>{more ? t('readLess') : t('readMore')} <Icon n="down" s="sm" /></button>}</div>}
         <DocsBox docs={p.docs || {}} />
         <EstimateBox p={p} e={est} />
         <CostBox p={p} />
@@ -227,7 +235,7 @@ export default function Listing() {
         <div className="actions">
           <button className="btn sec" aria-label={fav ? t('favIn') : t('favAdd')} onClick={needAuth(() => toggleFav(p.id))}><Icon n="heart" /></button>
           <button className="btn gold" disabled={p.status !== 'available'} onClick={needAuth(() => setVisit(true))}><Icon n="cal" s="sm" />{t('visit')}</button>
-          <button className="btn pri" onClick={needAuth(contact)}><Icon n="chat" s="sm" />{t('contact')}</button>
+          <button className="btn pri" disabled={busy} onClick={needAuth(contact)}><Icon n="chat" s="sm" />{t('contact')}</button>
         </div>
       ) : null}
       {visit && <VisitSheet p={p} onClose={() => setVisit(false)} />}
