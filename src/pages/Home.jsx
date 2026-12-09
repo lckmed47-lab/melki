@@ -4,7 +4,6 @@ import { useApp } from '../state.jsx'
 import { WILAYAS } from '../lib/geo.js'
 import { searchListings, loadFilters, saveFilters, DEFAULT_FILTERS } from '../lib/query.js'
 import Icon from '../components/Icon.jsx'
-import { Art } from '../components/Media.jsx'
 import { ListingCard, CompareBar, Loading, Empty, SkeletonCards } from '../components/UI.jsx'
 
 export default function Home() {
@@ -51,10 +50,9 @@ export default function Home() {
             ))}
           </div>
           <div className="seg">{['sale', 'rent'].map((d) => <button key={d} aria-pressed={deal === d} onClick={() => setDeal(d)}>{t(d)}</button>)}</div>
-          <div className="banner">
-            <Art p={{ id: 2, type: 'apt' }} />
-            <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(${lang === 'ar' ? '270deg' : '90deg'},rgba(15,31,69,.92) 35%,rgba(15,31,69,0) 75%)` }} />
-            <div className="bt"><b className="disp">{t('banner')}</b><button className="pillbtn" onClick={() => goSearch({ wilaya: 'all', verified: true })}>{t('discover')} <Icon n="chev" s="sm flip" /></button></div>
+          <div className="banner glass-photo">
+            <img src={import.meta.env.BASE_URL + 'demo/hero-1.webp'} alt="" />
+            <div className="glass-panel"><b className="disp">{t('banner')}</b><button className="pillbtn" onClick={() => goSearch({ wilaya: 'all', verified: true })}>{t('discover')} <Icon n="chev" s="sm flip" /></button></div>
           </div>
           <div className="sec" style={{ marginTop: 20 }}><h2 className="disp">{t('popular')}</h2><button onClick={() => goSearch()}>{t('seeAll')} <Icon n="chev" s="sm flip" /></button></div>
           <div className="list">

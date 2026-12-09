@@ -7,6 +7,20 @@ import Icon from '../components/Icon.jsx'
 import { LANGS } from './Welcome.jsx'
 import { Toggle } from '../components/UI.jsx'
 
+export const APK_URL = 'https://github.com/lckmed47-lab/melki/releases/latest'
+
+// Android download, iPhone install tip and photo credits
+export function AppLinks() {
+  const { t } = useApp()
+  return (
+    <div className="box">
+      <a className="btn pri wide" href={APK_URL} target="_blank" rel="noreferrer"><Icon n="upload" s="sm" style={{ transform: 'rotate(180deg)' }} />{t('downloadApk')}</a>
+      <p className="note" style={{ margin: 0 }}>{t('installIos')}</p>
+      <a className="note" href="https://github.com/lckmed47-lab/melki/blob/main/public/demo/CREDITS.md" target="_blank" rel="noreferrer">{t('photoCredits')}</a>
+    </div>
+  )
+}
+
 const PHONE_RE = /^\+?[0-9 ]{9,16}$/
 
 // Name, phone (private unless shown) and account deletion
@@ -127,6 +141,7 @@ export default function Profile() {
           <button onClick={() => nav('/visits')}><Icon n="cal" /><span>{t('myVisits')}</span><Icon n="chev" s="flip" /></button>
           <button onClick={() => nav('/compare')}><Icon n="cmp" /><span>{t('compareTitle')} ({compare.length})</span><Icon n="chev" s="flip" /></button>
         </div>}
+        <AppLinks />
         {user && <button className="btn ghost" onClick={async () => { await supabase.auth.signOut(); nav('/') }}><Icon n="logout" s="flip" />{t('signOut')}</button>}
       </div></div>
     </>

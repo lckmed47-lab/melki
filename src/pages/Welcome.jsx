@@ -24,7 +24,8 @@ export default function Welcome() {
     nav(loc.pathname !== '/' ? loc.pathname + loc.search : role === 'owner' ? '/owner' : '/', { replace: true })
   }
   return (
-    <div className="scr"><div className="splash">
+    <div className="scr"><div className="splash glass-photo">
+      <img src={import.meta.env.BASE_URL + 'demo/hero-1.webp'} alt="" />
       <div className="langs" role="group" aria-label={t('language')}>
         {LANGS.map(([l, n]) => <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{n}</button>)}
       </div>

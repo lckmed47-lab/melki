@@ -10,8 +10,11 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },
 })
 
+// Demo photos ship with the site (public/demo/); user photos live in Supabase Storage.
 export const photoUrl = (path) =>
-  path ? supabase.storage.from('listing-photos').getPublicUrl(path).data.publicUrl : null
+  !path ? null
+    : path.startsWith('demo/') ? (import.meta.env.BASE_URL || './') + path
+      : supabase.storage.from('listing-photos').getPublicUrl(path).data.publicUrl
 
 export async function signedUrl(bucket, path) {
   const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 600)

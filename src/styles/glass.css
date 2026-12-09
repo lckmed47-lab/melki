@@ -1,0 +1,105 @@
+/* =====================================================================
+   MELKI glass theme (UI UX Pro Max "glassmorphism" + glassmorphism skill)
+   Light frosted glass over a warm beige backdrop with gold/navy light,
+   navy glass for chrome. Real backdrop-filter only on chrome and overlays;
+   repeated items use faux glass (no blur) to keep scrolling smooth.
+   ===================================================================== */
+:root{
+  --muted:#5b6176;                           /* darker grey: ≥4.5:1 on frosted white */
+  --g-blur:blur(16px) saturate(160%);
+  --g-blur-strong:blur(22px) saturate(170%);
+  --g-light:rgba(255,255,255,.58);           /* faux glass for cards/boxes */
+  --g-light-2:rgba(255,255,255,.78);         /* inputs, sheets content */
+  --g-rim:rgba(255,255,255,.75);             /* bright edge, brighter than fill */
+  --g-navy:rgba(15,31,69,.80);               /* chrome: bars, nav, toasts */
+  --g-navy-2:rgba(10,20,48,.62);             /* text panels over photos */
+  --g-shadow:0 10px 30px -14px rgba(15,31,69,.35), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(15,31,69,.06);
+  --g-shadow-dark:0 12px 34px -14px rgba(6,12,32,.55), inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.2);
+}
+
+/* ---------- backdrop: warm light with gold and navy glows ---------- */
+body{background:#e6dccb}
+.app{background:linear-gradient(165deg,#f7f0e3 0%,#efe3cf 42%,#e3e5ee 100%);isolation:isolate}
+.app::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(38% 30% at 88% 8%, rgba(201,164,106,.55), transparent 70%),
+    radial-gradient(42% 34% at 6% 38%, rgba(26,45,92,.22), transparent 70%),
+    radial-gradient(40% 32% at 92% 78%, rgba(232,212,180,.9), transparent 70%),
+    radial-gradient(36% 28% at 20% 96%, rgba(201,164,106,.35), transparent 70%)}
+.scr{background:transparent}
+
+/* ---------- chrome: navy glass (real blur) ---------- */
+.hdr,.bar,.nav,.toast,.cmpbar{background:var(--g-navy);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:var(--g-shadow-dark)}
+.hdr{border-bottom:1px solid rgba(255,255,255,.14)}
+.bar{position:sticky;top:0;z-index:30;border-bottom:1px solid rgba(255,255,255,.12)}
+.nav{border-top:1px solid rgba(255,255,255,.16)}
+.hdr .iconbtn,.bar .iconbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}
+.searchbar{background:var(--g-light-2);border:1px solid var(--g-rim);box-shadow:var(--g-shadow);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+
+/* ---------- faux glass: content surfaces (no blur, cheap to scroll) ---------- */
+.card,.box,.spec,.stat,.mini,.menu,.qrow,.cat,.seg,.opt,.tog,.slot,.day,.chk,.inp,.cmpt,.kpi,.tblwrap,.skel-card,.near div,.facts,.verdict{
+  border:1px solid var(--g-rim)}
+.card,.box,.mini,.menu,.qrow,.stat,.kpi,.tblwrap,.cmpt,.skel-card{background:var(--g-light);box-shadow:var(--g-shadow)}
+.spec,.cat,.opt,.tog,.slot,.day,.chk{background:rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+.inp,.kv input,.composer input{background:var(--g-light-2);border:1px solid rgba(255,255,255,.9)}
+.seg{background:rgba(255,255,255,.42)}
+.facts{background:rgba(255,255,255,.5)}
+.near div{background:rgba(255,255,255,.45)}
+.card .body{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0))}
+.cat[aria-pressed="true"],.opt[aria-pressed="true"],.day[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--navy);color:var(--white);border-color:rgba(255,255,255,.3)}
+.slot[aria-pressed="true"],.chk[aria-pressed="true"]{background:rgba(255,255,255,.85);border:2px solid var(--navy)}
+.menu button{border-bottom-color:rgba(15,31,69,.08)}
+.doc{border-top-color:rgba(15,31,69,.08)}
+.doc .ex{background:rgba(255,255,255,.6)}
+.skel{background:linear-gradient(90deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,.75) 40%,rgba(255,255,255,.35) 80%);background-size:200% 100%}
+
+/* ---------- overlays: strong frost ---------- */
+.ov{background:rgba(10,20,48,.38);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sheet{background:rgba(250,245,236,.82);-webkit-backdrop-filter:var(--g-blur-strong);backdrop-filter:var(--g-blur-strong);border-top:1px solid var(--g-rim);box-shadow:0 -20px 50px -20px rgba(15,31,69,.45)}
+.sheetbody{background:rgba(250,245,236,.86);-webkit-backdrop-filter:var(--g-blur-strong);backdrop-filter:var(--g-blur-strong);border-top:1px solid var(--g-rim)}
+.actions{background:linear-gradient(180deg,rgba(250,245,236,0),rgba(250,245,236,.7) 35%);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.composer,.ctxbar,.mapfoot{background:rgba(255,255,255,.72);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border-color:var(--g-rim)}
+.mapcard .mini{background:rgba(255,255,255,.82);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+
+/* ---------- photos with text: dark glass panel under the words ---------- */
+.glass-photo{position:relative;overflow:hidden;border-radius:22px;isolation:isolate}
+.glass-photo > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.glass-photo .glass-panel{background:var(--g-navy-2);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:1px solid rgba(255,255,255,.2);box-shadow:var(--g-shadow-dark);border-radius:18px;color:var(--white);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.banner.glass-photo{height:170px;background:none}
+.banner .glass-panel{position:absolute;inset-inline-start:12px;top:12px;bottom:12px;width:62%;padding:14px;display:grid;align-content:space-between;justify-items:start}
+.banner .glass-panel b{font-size:19px;line-height:1.2}
+
+/* ---------- splash: photo + glass ---------- */
+.splash.glass-photo{border-radius:0;background:none}
+.splash.glass-photo::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,20,48,.55),rgba(10,20,48,.82) 55%,rgba(10,20,48,.94))}
+.splash .role{background:rgba(255,255,255,.12);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:1px solid rgba(255,255,255,.22);box-shadow:var(--g-shadow-dark)}
+.splash .langs{-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:1px solid rgba(255,255,255,.18)}
+
+/* ---------- photo overlay chips and buttons ---------- */
+.chip.deal{background:rgba(232,212,180,.92)}
+.chip.ver{background:rgba(15,31,69,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+
+/* ---------- admin ---------- */
+.adm aside{background:var(--g-navy);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border-inline-end:1px solid rgba(255,255,255,.12)}
+.adm main{background:transparent}
+.tbl th{background:rgba(255,255,255,.55)}
+.tbl td{border-bottom-color:rgba(15,31,69,.08)}
+
+/* ---------- motion: the glass leans into the light on hover ---------- */
+@media (hover:hover){
+  .card:hover,.mini:hover,.box:hover{box-shadow:0 18px 40px -18px rgba(15,31,69,.45),inset 0 1px 0 rgba(255,255,255,1)}
+}
+
+/* ---------- fallbacks: never sacrifice legibility ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  .hdr,.bar,.nav,.toast,.cmpbar,.adm aside{background:var(--navy)}
+  .sheet,.sheetbody,.composer,.ctxbar,.mapfoot,.searchbar,.mapcard .mini{background:var(--beige-3)}
+  .glass-photo .glass-panel{background:rgba(10,20,48,.86)}
+}
+@media (prefers-reduced-transparency: reduce){
+  .hdr,.bar,.nav,.toast,.cmpbar,.adm aside{background:var(--navy);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .sheet,.sheetbody,.composer,.ctxbar,.mapfoot,.searchbar,.mapcard .mini,.card,.box,.mini,.menu,.qrow,.stat,.kpi,.tblwrap{background:var(--beige-3);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .glass-photo .glass-panel{background:rgba(10,20,48,.9);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .app::before{display:none}
+}
+.banner .glass-panel .ic{position:static;width:16px;height:16px;inset:auto}
