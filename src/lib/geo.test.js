@@ -26,3 +26,26 @@ describe('wilayas', () => {
     expect(d / 1000).toBeGreaterThan(340); expect(d / 1000).toBeLessThan(360)
   })
 })
+
+import { parseOverpass } from './geo.js'
+describe('parseOverpass', () => {
+  it('keeps the nearest amenity per category and ignores unknown tags', () => {
+    const json = { elements: [
+      { type: 'node', lat: 35.19, lon: -0.63, tags: { amenity: 'school', name: 'Far' } },
+      { type: 'node', lat: 35.1901, lon: -0.6301, tags: { amenity: 'school', name: 'Near' } },
+      { type: 'way', center: { lat: 35.191, lon: -0.631 }, tags: { amenity: 'hospital' } },
+      { type: 'node', lat: 35.19, lon: -0.63, tags: { leisure: 'park' } },
+      { type: 'node', tags: { shop: 'bakery' } },
+    ] }
+    const out = parseOverpass(json, 35.1901, -0.6301)
+    expect(out.school.name).toBe('Near')
+    expect(out.school.d).toBeLessThan(1)
+    expect(out.hospital.d).toBeGreaterThan(50)
+    expect(out.market).toBeUndefined()
+    expect(Object.keys(out).sort()).toEqual(['hospital', 'school'])
+  })
+  it('handles an empty or broken response', () => {
+    expect(parseOverpass({}, 0, 0)).toEqual({})
+    expect(parseOverpass(null, 0, 0)).toEqual({})
+  })
+})

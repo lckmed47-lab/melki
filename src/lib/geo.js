@@ -26,24 +26,14 @@ const AMEN_Q = {
   market: '["shop"~"supermarket|convenience|bakery|mall"]',
 }
 const cache = new Map()
-export async function nearbyAmenities(lat, lng) {
-  const key = `${lat.toFixed(4)},${lng.toFixed(4)}`
-  if (cache.has(key)) return cache.get(key)
-  const parts = Object.entries(AMEN_Q).map(([, f]) => `nwr${f}(around:2000,${lat},${lng});`).join('')
-  const q = `[out:json][timeout:20];(${parts});out center 200;`
-  let json = null
-  for (const host of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
-    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 9000)
-    try {
-      const res = await fetch(host, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal })
-      if (res.ok) { json = await res.json(); break }
-    } catch { /* try next mirror */ } finally { clearTimeout(timer) }
-  }
-  if (!json) throw new Error('overpass unavailable')
+const WEEK = 7 * 864e5
+
+// Nearest amenity per category from an Overpass JSON response
+export function parseOverpass(json, lat, lng) {
   const out = {}
-  for (const el of json.elements || []) {
+  for (const el of json?.elements || []) {
     const p = el.type === 'node' ? { lat: el.lat, lng: el.lon } : el.center ? { lat: el.center.lat, lng: el.center.lon } : null
-    if (!p) continue
+    if (!p || p.lat == null) continue
     const tg = el.tags || {}
     let k = null
     if (/school|kindergarten/.test(tg.amenity || '')) k = 'school'
@@ -53,8 +43,34 @@ export async function nearbyAmenities(lat, lng) {
     else if (tg.shop) k = 'market'
     if (!k) continue
     const d = distanceM({ lat, lng }, p)
-    if (!out[k] || d < out[k].d) out[k] = { d, name: tg['name:' + 'fr'] || tg.name || '', ...p }
+    if (!out[k] || d < out[k].d) out[k] = { d, name: tg['name:fr'] || tg.name || '', ...p }
   }
-  cache.set(key, out)
   return out
+}
+
+function readCache(key) {
+  if (cache.has(key)) return cache.get(key)
+  try { const v = JSON.parse(localStorage.getItem('melki:near:' + key)); if (v && Date.now() - v.t < WEEK) return v.d } catch { /* storage unavailable */ }
+  return null
+}
+function writeCache(key, d) {
+  cache.set(key, d)
+  try { localStorage.setItem('melki:near:' + key, JSON.stringify({ t: Date.now(), d })) } catch { /* storage full or blocked */ }
+}
+
+// Nearby amenities from OpenStreetMap (Overpass API): cached 7 days, gives up after ~10 s in total.
+export async function nearbyAmenities(lat, lng) {
+  const key = `${lat.toFixed(4)},${lng.toFixed(4)}`
+  const hit = readCache(key)
+  if (hit) return hit
+  const parts = Object.entries(AMEN_Q).map(([, f]) => `nwr${f}(around:2000,${lat},${lng});`).join('')
+  const q = `[out:json][timeout:10];(${parts});out center 200;`
+  for (const host of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
+    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 5000)
+    try {
+      const res = await fetch(host, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal })
+      if (res.ok) { const out = parseOverpass(await res.json(), lat, lng); writeCache(key, out); return out }
+    } catch { /* try next mirror */ } finally { clearTimeout(timer) }
+  }
+  throw new Error('overpass unavailable')
 }

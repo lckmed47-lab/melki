@@ -4,9 +4,10 @@ import 'leaflet/dist/leaflet.css'
 import './styles.css'
 import App from './App.jsx'
 import { AppProvider } from './state.jsx'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <AppProvider><App /></AppProvider>
+    <ErrorBoundary><AppProvider><App /></AppProvider></ErrorBoundary>
   </React.StrictMode>
 )

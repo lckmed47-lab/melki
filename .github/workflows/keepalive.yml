@@ -1,0 +1,19 @@
+name: Keep Supabase awake
+# Free Supabase projects pause after 7 days without activity; a tiny read every 3 days prevents it.
+on:
+  schedule:
+    - cron: '0 6 */3 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read one public listing
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            "https://gsvpqhimyyvbwbhndixy.supabase.co/rest/v1/listings?select=id&limit=1" \
+            -H "apikey: sb_publishable_Xtfqi-rG4EzVTpJ_uqpRwg_Z9J7I5bL")
+          echo "HTTP $code"
+          test "$code" = "200"
