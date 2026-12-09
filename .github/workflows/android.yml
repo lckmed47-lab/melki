@@ -21,7 +21,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
-      - uses: android-actions/setup-android@v3
+      # the Ubuntu runner already ships the Android SDK (ANDROID_HOME); Gradle fetches missing platforms
       - name: Keep the same debug key between builds
         uses: actions/cache@v4
         with: { path: ~/.android/debug.keystore, key: melki-debug-keystore }
