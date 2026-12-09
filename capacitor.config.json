@@ -1,0 +1,9 @@
+{
+  "appId": "dz.melki.app",
+  "appName": "MELKI",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#0f1f45",
+    "allowMixedContent": false
+  }
+}

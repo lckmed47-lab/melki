@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MELKI</string>
+    <string name="title_activity_main">MELKI</string>
+    <string name="package_name">dz.melki.app</string>
+    <string name="custom_url_scheme">dz.melki.app</string>
+</resources>

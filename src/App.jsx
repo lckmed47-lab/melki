@@ -1,4 +1,7 @@
-import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
+import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { App as NativeApp } from '@capacitor/app'
+import { Capacitor } from '@capacitor/core'
 import { useApp } from './state.jsx'
 import { BottomNav, Loading } from './components/UI.jsx'
 import Icon from './components/Icon.jsx'
@@ -32,9 +35,24 @@ function RequireAuth({ children, admin }) {
 // Screens that show the bottom navigation
 const WITH_NAV = ['/', '/map', '/favorites', '/inbox', '/profile', '/owner', '/visits', '/search', '/alerts']
 
+// Android hardware back button: go back inside the app, leave only from a home screen
+function useAndroidBack() {
+  const nav = useNavigate()
+  const { pathname } = useLocation()
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return
+    const sub = NativeApp.addListener('backButton', () => {
+      if (['/', '/owner', '/admin'].includes(pathname)) NativeApp.exitApp()
+      else nav(-1)
+    })
+    return () => { sub.then((h) => h.remove()) }
+  }, [pathname, nav])
+}
+
 function Shell() {
   const { toastMsg, onboarded } = useApp()
   const { pathname } = useLocation()
+  useAndroidBack()
   const wide = pathname.startsWith('/admin')
   if (!onboarded && pathname !== '/auth' && pathname !== '/reset') return <div className="app"><Welcome /></div>
   return (
