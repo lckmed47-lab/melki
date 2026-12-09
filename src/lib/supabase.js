@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { compressImage } from './image.js'
 
 // Public values: the publishable key is designed to ship in the browser.
 // Data is protected by row-level security policies in supabase/migrations.
@@ -19,6 +20,7 @@ export async function signedUrl(bucket, path) {
 }
 
 export async function uploadFile(bucket, userId, file, prefix = '') {
+  file = await compressImage(file) // phone photos are often 5-12 MB
   const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '')
   const path = `${userId}/${prefix}${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
   const { error } = await supabase.storage.from(bucket).upload(path, file, { upsert: false, contentType: file.type })
