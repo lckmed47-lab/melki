@@ -2,9 +2,9 @@
 
 Plateforme de vente et location de biens immobiliers en Algérie (arabe, français, anglais).
 
-**Application en ligne : https://melki.surge.sh** (copie aussi sur https://lckmed47-lab.github.io/melki/)
+**Site et téléchargement : https://melki.surge.sh** · application web : https://melki.surge.sh/app/ (copie sur https://lckmed47-lab.github.io/melki/)
 
-Mettre à jour melki.surge.sh : `npm.cmd run deploy:surge`
+Mettre à jour melki.surge.sh (page d'accueil `landing/` + application) : `npm.cmd run deploy:surge`
 
 - **Frontend** : React + Vite (PWA installable), Leaflet / OpenStreetMap
 - **Backend** : Supabase (Auth, Postgres + RLS, Storage, Realtime)

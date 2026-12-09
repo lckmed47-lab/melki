@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>MELKI — Immobilier en Algérie</title>
+  <meta name="description" content="MELKI : achetez, vendez et louez des biens immobiliers en Algérie. Annonces vérifiées, carte interactive, estimation de prix. Application gratuite pour Android et iPhone." />
+  <meta name="theme-color" content="#0f1f45" />
+  <meta property="og:title" content="MELKI — Immobilier en Algérie" />
+  <meta property="og:description" content="Annonces vérifiées, documents expliqués, estimation de prix. Gratuit sur Android et iPhone." />
+  <meta property="og:image" content="https://melki.surge.sh/demo/villa-1.webp" />
+  <meta property="og:url" content="https://melki.surge.sh/" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Manrope:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&family=Reem+Kufi:wght@500;600;700&family=Aref+Ruqaa:wght@400;700&display=swap" />
+  <link rel="stylesheet" href="./landing.css" />
+</head>
+<body>
+  <a class="skip" href="#download" data-i18n="skip">Aller au téléchargement</a>
+  <div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header class="top glass-nav">
+    <a class="brand" href="#top" aria-label="MELKI"><img src="./logo.svg" alt="" width="40" height="40" /><span>MELKI</span></a>
+    <nav class="links" aria-label="Sections">
+      <a href="#features" data-i18n="navFeatures">Fonctionnalités</a>
+      <a href="#demo" data-i18n="navDemo">Essayer</a>
+      <a href="#download" data-i18n="navDownload">Télécharger</a>
+      <a href="#faq" data-i18n="navFaq">Questions</a>
+    </nav>
+    <div class="langs" role="group" aria-label="Langue">
+      <button data-lang="ar">ع</button><button data-lang="fr" aria-pressed="true">FR</button><button data-lang="en">EN</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-copy reveal">
+        <p class="eyebrow" data-i18n="eyebrow">Immobilier · Vente &amp; Location · Algérie</p>
+        <h1 class="display" data-i18n-html="heroTitle">Trouvez votre bien,<br /><em>réalisez vos projets.</em></h1>
+        <p class="lead" data-i18n="heroLead">Annonces vérifiées par notre équipe, documents juridiques expliqués, estimation de prix et visites en deux clics. Gratuit, dans les 58 wilayas.</p>
+        <div class="cta-row">
+          <a class="btn btn-gold magnetic" id="primaryCta" href="#download"><span data-i18n="ctaDownload">Télécharger l’application</span> <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14" /></svg></a>
+          <a class="btn btn-glass magnetic" href="./app/" data-i18n="ctaWeb">Ouvrir dans le navigateur</a>
+        </div>
+        <ul class="trust">
+          <li><b>58</b><span data-i18n="tWilayas">wilayas</span></li>
+          <li><b>3</b><span data-i18n="tLangs">langues</span></li>
+          <li><b>0 DA</b><span data-i18n="tFree">pour toujours</span></li>
+        </ul>
+      </div>
+      <div class="hero-device reveal" data-tilt>
+        <div class="phone">
+          <div class="notch"></div>
+          <img src="./demo/villa-1.webp" alt="" class="phone-bg" />
+          <div class="phone-ui">
+            <img src="./logo.svg" alt="" width="96" height="96" />
+            <b>MELKI</b>
+            <small data-i18n="phoneSub">Immobilier · Vente &amp; Location</small>
+          </div>
+        </div>
+        <div class="float-card fc-1 glass"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg><span data-i18n="fc1">Vérifié par MELKI</span></div>
+        <div class="float-card fc-2 glass"><b>18 000 000 DA</b><small data-i18n="fc2">Dans la fourchette du marché</small></div>
+        <div class="float-card fc-3 glass"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" /><circle cx="12" cy="9" r="2.5" /></svg><span>Sidi Bel Abbès</span></div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section" id="features">
+      <header class="sec-head reveal">
+        <p class="eyebrow" data-i18n="featEyebrow">Pourquoi MELKI</p>
+        <h2 class="display-2" data-i18n="featTitle">Fini les annonces douteuses.</h2>
+      </header>
+      <div class="features">
+        <article class="feat glass reveal"><span class="feat-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg></span><h3 data-i18n="f1t">Annonces vérifiées</h3><p data-i18n="f1d">Notre équipe contrôle l’identité du propriétaire et ses documents avant d’accorder le badge « Vérifié ».</p></article>
+        <article class="feat glass reveal"><span class="feat-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4M9 12h6M9 16h6" /></svg></span><h3 data-i18n="f2t">Documents expliqués</h3><p data-i18n="f2d">Livret foncier, acte notarié, permis, certificat de conformité, acte sous seing privé : vous savez ce que chacun garantit.</p></article>
+        <article class="feat glass reveal"><span class="feat-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /></svg></span><h3 data-i18n="f3t">Le juste prix</h3><p data-i18n="f3d">L’estimation MELKI compare les biens similaires de la wilaya et calcule les frais de notaire et d’enregistrement.</p></article>
+        <article class="feat glass reveal"><span class="feat-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" /><path d="M9 4v14M15 6v14" /></svg></span><h3 data-i18n="f4t">Carte et quartier</h3><p data-i18n="f4d">Cherchez autour de vous, dessinez une zone et voyez les écoles, hôpitaux et transports à proximité.</p></article>
+        <article class="feat glass reveal"><span class="feat-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M4 10h16M9 3v4M15 3v4" /></svg></span><h3 data-i18n="f5t">Visites organisées</h3><p data-i18n="f5d">Choisissez un jour et un créneau, discutez avec le propriétaire dans l’application, appelez ou écrivez sur WhatsApp.</p></article>
+        <article class="feat glass reveal"><span class="feat-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2z" /><path d="M10 21h4" /></svg></span><h3 data-i18n="f6t">Alertes instantanées</h3><p data-i18n="f6d">Recevez une notification dès qu’un bien correspond à votre recherche, ou que le prix d’un favori change.</p></article>
+      </div>
+    </section>
+
+    <!-- LIVE DEMO -->
+    <section class="section demo" id="demo">
+      <header class="sec-head reveal">
+        <p class="eyebrow" data-i18n="demoEyebrow">Démo en direct</p>
+        <h2 class="display-2" data-i18n="demoTitle">Essayez-la ici, tout de suite.</h2>
+        <p class="lead" data-i18n="demoLead">C’est la vraie application, connectée aux vraies annonces. Choisissez un écran :</p>
+      </header>
+      <div class="demo-wrap">
+        <div class="tabs glass reveal" role="tablist" aria-label="Écrans">
+          <button role="tab" aria-selected="true" data-route="#/" data-i18n="d1">Accueil</button>
+          <button role="tab" aria-selected="false" data-route="#/search" data-i18n="d2">Recherche</button>
+          <button role="tab" aria-selected="false" data-route="#/map" data-i18n="d3">Carte</button>
+          <button role="tab" aria-selected="false" data-route="#/listing/33" data-i18n="d4">Une annonce</button>
+        </div>
+        <div class="phone phone-live reveal">
+          <div class="notch"></div>
+          <iframe id="liveApp" title="MELKI" loading="lazy" src="./app/?embed=1#/"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- NUMBERS -->
+    <section class="band glass reveal" aria-label="MELKI">
+      <div><b class="count" data-to="58">0</b><span data-i18n="n1">wilayas couvertes</span></div>
+      <div><b class="count" data-to="1541">0</b><span data-i18n="n2">communes</span></div>
+      <div><b class="count" data-to="5">0</b><span data-i18n="n3">documents expliqués</span></div>
+      <div><b class="count" data-to="3">0</b><span data-i18n="n4">langues</span></div>
+    </section>
+
+    <!-- DOWNLOAD -->
+    <section class="section" id="download">
+      <header class="sec-head reveal">
+        <p class="eyebrow" data-i18n="dlEyebrow">Téléchargement gratuit</p>
+        <h2 class="display-2" data-i18n="dlTitle">Sur votre téléphone en une minute.</h2>
+      </header>
+      <div class="downloads">
+        <article class="dl glass reveal" id="dl-android">
+          <div class="dl-head"><svg viewBox="0 0 24 24" class="os" aria-hidden="true"><path d="M7 9h10v8a1 1 0 0 1-1 1h-1v3h-2v-3h-2v3H9v-3H8a1 1 0 0 1-1-1z" /><path d="M7 8a5 5 0 0 1 10 0zM9 5.5L8 4M15 5.5l1-1.5" /><circle cx="10" cy="6.5" r=".6" /><circle cx="14" cy="6.5" r=".6" /></svg><div><h3>Android</h3><small data-i18n="apkMeta">Fichier APK · 7 Mo · Android 7 ou plus</small></div></div>
+          <a class="btn btn-gold wide magnetic" href="https://github.com/lckmed47-lab/melki/releases/latest/download/melki.apk"><span data-i18n="apkBtn">Télécharger pour Android</span></a>
+          <ol class="steps">
+            <li data-i18n="a1">Touchez le bouton et ouvrez le fichier melki.apk</li>
+            <li data-i18n="a2">Autorisez « Installer des applications inconnues » pour votre navigateur</li>
+            <li data-i18n="a3">Touchez « Installer » : MELKI apparaît sur l’écran d’accueil</li>
+          </ol>
+        </article>
+        <article class="dl glass reveal" id="dl-ios">
+          <div class="dl-head"><svg viewBox="0 0 24 24" class="os" aria-hidden="true"><path d="M16.5 3c.2 1.4-.4 2.7-1.2 3.6-.9.9-2 1.5-3.2 1.4-.2-1.3.5-2.7 1.3-3.5.9-.9 2.1-1.5 3.1-1.5zM19.6 16.8c-.5 1.2-.8 1.7-1.5 2.7-.9 1.4-2.2 3.1-3.8 3.1-1.4 0-1.8-.9-3.7-.9s-2.3.9-3.7.9c-1.6 0-2.8-1.6-3.7-3-2.5-3.9-2.8-8.4-1.2-10.8 1.1-1.7 2.9-2.7 4.6-2.7s2.8.9 4.2.9 2.3-.9 4.3-.9c1.5 0 3.1.8 4.2 2.2-3.7 2-3.1 7.3.3 8.5z" /></svg><div><h3>iPhone &amp; iPad</h3><small data-i18n="iosMeta">Via Safari · aucune installation lourde</small></div></div>
+          <a class="btn btn-glass-dark wide magnetic" href="./app/"><span data-i18n="iosBtn">Ouvrir MELKI dans Safari</span></a>
+          <ol class="steps">
+            <li data-i18n="i1">Ouvrez melki.surge.sh/app dans Safari</li>
+            <li data-i18n="i2">Touchez Partager, puis « Sur l’écran d’accueil »</li>
+            <li data-i18n="i3">Touchez « Ajouter » : MELKI s’ouvre comme une application</li>
+          </ol>
+        </article>
+        <aside class="qr glass reveal">
+          <canvas id="qr" width="168" height="168" aria-label="QR code"></canvas>
+          <p data-i18n="qrText">Sur ordinateur ? Scannez avec votre téléphone.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <header class="sec-head reveal"><h2 class="display-2" data-i18n="faqTitle">Questions fréquentes</h2></header>
+      <div class="faq reveal">
+        <details class="glass"><summary data-i18n="q1">MELKI est-il vraiment gratuit ?</summary><p data-i18n="r1">Oui. Publier, chercher, contacter et visiter sont gratuits, pour les propriétaires comme pour les acheteurs et locataires.</p></details>
+        <details class="glass"><summary data-i18n="q2">Pourquoi Android demande une autorisation ?</summary><p data-i18n="r2">MELKI est distribué directement, sans passer par le Play Store. Android demande donc votre accord une seule fois pour installer un fichier téléchargé.</p></details>
+        <details class="glass"><summary data-i18n="q3">Comment une annonce devient « Vérifiée » ?</summary><p data-i18n="r3">Le propriétaire envoie sa carte d’identité et ses documents. L’équipe MELKI les contrôle avant publication. Un titre publié (livret foncier ou acte notarié) est exigé pour le badge.</p></details>
+        <details class="glass"><summary data-i18n="q4">Mes documents sont-ils visibles par tous ?</summary><p data-i18n="r4">Non. Les pièces d’identité et documents juridiques sont privés : seuls vous et l’équipe de vérification y avez accès.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <img src="./logo.svg" alt="" width="44" height="44" />
+    <p>© MELKI · <span data-i18n="footNote">Immobilier en Algérie</span> · <a href="https://github.com/lckmed47-lab/melki/blob/main/public/demo/CREDITS.md" target="_blank" rel="noreferrer" data-i18n="credits">Crédits photos</a></p>
+  </footer>
+
+  <div class="sticky-cta glass-nav" id="stickyCta"><span data-i18n="stickyText">MELKI gratuit sur votre téléphone</span><a class="btn btn-gold small" href="#download" data-i18n="stickyBtn">Télécharger</a></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
+  <script src="./landing.js" defer></script>
+</body>
+</html>

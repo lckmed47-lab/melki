@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "deploy:surge": "vite build && npx --yes surge@0.24.6 dist melki.surge.sh"
+    "deploy:surge": "vite build && node scripts/build-site.mjs && npx --yes surge@0.24.6 site melki.surge.sh",
+    "build:site": "vite build && node scripts/build-site.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.3.8",

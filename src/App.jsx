@@ -69,7 +69,9 @@ function Shell() {
   const kind = useTransitionKind(pathname)
   const pageKey = pathname.startsWith('/admin') ? '/admin' : pathname
   const wide = pathname.startsWith('/admin')
-  if (!onboarded && pathname !== '/auth' && pathname !== '/reset') return <div className="app"><Welcome /></div>
+  // ?embed=1: live demo on the landing page skips the welcome screen
+  const embed = new URLSearchParams(window.location.search).has('embed')
+  if (!onboarded && !embed && pathname !== '/auth' && pathname !== '/reset') return <div className="app"><Welcome /></div>
   return (
     <div className={`app ${wide ? 'wide' : ''}`}>
       <div className={`page page-${kind}`} key={pageKey}>
