@@ -47,15 +47,30 @@ export function Cover({ p, idx = 0 }) {
   return <img className="art" src={photoUrl(path)} alt="" loading="lazy" onError={() => setErr(true)} />
 }
 
-export function Gallery({ p }) {
+export function Gallery({ p, labels = {} }) {
   const [i, setI] = useState(0)
+  const [x0, setX0] = useState(null)
   const n = (p.photos || []).length
+  const go = (d) => setI((v) => (v + d + n) % n)
+  const rtl = typeof document !== 'undefined' && document.documentElement.dir === 'rtl'
   return (
-    <div className="gallery" onClick={() => n > 1 && setI((i + 1) % n)}>
+    <div className="gallery"
+      onPointerDown={(e) => setX0(e.clientX)}
+      onPointerUp={(e) => { if (x0 == null || n < 2) return; const dx = e.clientX - x0; setX0(null); if (Math.abs(dx) > 40) go((dx < 0) !== rtl ? 1 : -1) }}>
       <Cover p={p} idx={i} key={i} />
-      {n > 0 && <span className="count num">{i + 1} / {n}</span>}
+      {n > 1 && <>
+        <button type="button" className="round gal-nav prev" aria-label={labels.prev} onClick={() => go(-1)}><Chevron back /></button>
+        <button type="button" className="round gal-nav next" aria-label={labels.next} onClick={() => go(1)}><Chevron /></button>
+        <div className="gal-dots" aria-hidden="true">{p.photos.slice(0, 8).map((_, k) => <i key={k} className={k === i ? 'on' : ''} />)}</div>
+      </>}
+      {n > 0 && <span className="count num" aria-live="polite">{i + 1} / {n}</span>}
     </div>
   )
+}
+
+// back/forward chevron; the .flip class mirrors it in right-to-left layouts
+function Chevron({ back }) {
+  return <svg className="ic sm flip" viewBox="0 0 24 24" aria-hidden="true"><path d={back ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} /></svg>
 }
 
 export const LOGO = (

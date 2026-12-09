@@ -183,7 +183,7 @@ export default function Listing() {
   const desc = p.description || ''
   return (
     <div className="scr">
-      <div className="hero"><Gallery p={p} />
+      <div className="hero"><Gallery p={p} labels={{ prev: t('prevPhoto'), next: t('nextPhoto') }} />
         <div className="tl"><button className="round" aria-label={t('back')} onClick={() => (window.history.length > 1 ? nav(-1) : nav('/'))}><Icon n="back" s="flip" /></button></div>
         <div className="tr">
           <button className={`round cmp ${cm ? 'on' : ''}`} aria-pressed={cm} aria-label={t('compare')} onClick={() => toggleCompare(p.id)}><Icon n="cmp" s="sm" /></button>

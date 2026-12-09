@@ -6,7 +6,7 @@ import { WILAYAS, wilaya, wName } from '../lib/geo.js'
 import { fmt, money } from '../lib/format.js'
 import { searchListings, loadFilters, saveFilters, DEFAULT_FILTERS } from '../lib/query.js'
 import Icon from '../components/Icon.jsx'
-import { Bar, ListingCard, CompareBar, Sheet, Loading, Empty, Toggle, Opt } from '../components/UI.jsx'
+import { Bar, ListingCard, CompareBar, Sheet, Loading, Empty, SkeletonCards, Toggle, Opt } from '../components/UI.jsx'
 
 export function FiltersForm({ f, setF }) {
   const { t, lang } = useApp()
@@ -87,7 +87,7 @@ export default function Search() {
           <span style={{ flex: 1 }} />
           <button className="btn ghost" style={{ padding: '8px 12px', fontSize: 13 }} onClick={() => saveAlert(f)}><Icon n="bell" s="sm" />{t('saveAlert')}</button>
         </div>
-        <div className="list">{list === null ? <Loading /> : list.length ? list.map((p) => <ListingCard key={p.id} p={p} />) : <Empty>{t('noRes')}</Empty>}</div>
+        <div className="list">{list === null ? <SkeletonCards /> : list.length ? list.map((p) => <ListingCard key={p.id} p={p} />) : <Empty>{t('noRes')}</Empty>}</div>
       </div></div>
       <CompareBar />
       {draft && (

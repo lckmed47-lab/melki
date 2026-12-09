@@ -21,10 +21,10 @@ function Recenter({ lat, lng, k }) {
   return null
 }
 
-function Picker({ value, onPick, center, home, wil }) {
+function Picker({ value, onPick, center, home, wil, invalid }) {
   // center follows the chosen wilaya; the pin itself does not move the view
   return (
-    <div className="pickmap">
+    <div className={`pickmap ${invalid ? 'invalid' : ''}`}>
       <MapContainer center={center} zoom={14} style={{ height: '100%' }}>
         <TileLayer attribution="&copy; OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <Clicks onPick={onPick} /><Recenter lat={home[0]} lng={home[1]} k={wil} />
@@ -42,7 +42,7 @@ export default function Publish() {
   const [step, setStep] = useState(0)
   const [busy, setBusy] = useState(false)
   const [est, setEst] = useState(null)
-  const [err, setErr] = useState('')
+  const [err, setErr] = useState(null) // { field, msg } shown next to the field
 
   useEffect(() => {
     if (!id) { setD(EMPTY); setStep(0); return }
@@ -63,10 +63,11 @@ export default function Publish() {
   }, [step, d?.area, d?.type, d?.deal, d?.wilaya]) // eslint-disable-line
 
   if (!d) return <Loading />
-  const up = (k, v) => setD((x) => ({ ...x, [k]: v, ...(k === 'wilaya' ? { commune: wilaya(v).communes[0][0], lat: null, lng: null } : {}) }))
+  const up = (k, v) => { if (err?.field === k) setErr(null); setD((x) => ({ ...x, [k]: v, ...(k === 'wilaya' ? { commune: wilaya(v).communes[0][0], lat: null, lng: null } : {}) })) }
   const w = wilaya(d.wilaya)
+  const fieldErr = (k) => err?.field === k && <span className="fld-err" role="alert" id={'err_' + k}><Icon n="x" s="sm" />{err.msg}</span>
   const num = (k, label, min = 0) => (
-    <div className="fld"><label htmlFor={'d_' + k}>{label}</label><input id={'d_' + k} className="inp num" type="number" min={min} value={d[k]} onChange={(e) => up(k, e.target.value === '' ? '' : Number(e.target.value))} /></div>)
+    <div className="fld"><label htmlFor={'d_' + k}>{label}</label><input id={'d_' + k} className="inp num" type="number" dir="ltr" min={min} value={d[k]} aria-invalid={err?.field === k || undefined} aria-describedby={err?.field === k ? 'err_' + k : undefined} onChange={(e) => up(k, e.target.value === '' ? '' : Number(e.target.value))} />{fieldErr(k)}</div>)
 
   const addPhotos = async (e) => {
     const files = [...(e.target.files || [])].slice(0, 12 - d.photos.length)
@@ -83,15 +84,17 @@ export default function Publish() {
   }
 
   const validStep = () => {
-    if (step === 1 && (d.lat == null)) return t('pinHint')
-    if (step === 2 && (!d.area || d.area <= 0)) return t('required')
-    if (step === 4 && !(Number(String(d.price).replace(/\D/g, '')) > 0)) return t('required')
-    return ''
+    if (step === 1 && (d.lat == null)) return { field: 'pin', msg: t('errPin') }
+    if (step === 2 && (!d.area || d.area <= 0)) return { field: 'area', msg: t('errArea') }
+    if (step === 4 && !(Number(String(d.price).replace(/\D/g, '')) > 0)) return { field: 'price', msg: t('errPrice') }
+    return null
   }
-  const nextStep = () => { const e = validStep(); setErr(e); if (!e) { setStep(step + 1); document.querySelector('.scr')?.scrollTo(0, 0) } }
+  // show the error next to its field and move focus there
+  const report = (e) => { setErr(e); if (e) setTimeout(() => document.getElementById(e.field === 'pin' ? 'err_pin' : 'd_' + e.field)?.focus?.(), 0); return e }
+  const nextStep = () => { if (!report(validStep())) { setStep(step + 1); document.querySelector('.scr')?.scrollTo(0, 0) } }
 
   const submit = async () => {
-    const e = validStep(); setErr(e); if (e) return
+    if (report(validStep())) return
     setBusy(true)
     const row = {
       owner_id: user.id, type: d.type, deal: d.deal, wilaya: d.wilaya, commune: d.commune, address: d.address, lat: d.lat, lng: d.lng,
@@ -125,7 +128,8 @@ export default function Publish() {
           </div>
           <div className="fld"><label htmlFor="daddr">{t('address')}</label><input id="daddr" className="inp" value={d.address} onChange={(e) => up('address', e.target.value)} /></div>
           <span className="note">{t('pinHint')}</span>
-          <Picker value={d} center={d.lat != null ? [d.lat, d.lng] : [w.lat, w.lng]} home={[w.lat, w.lng]} wil={d.wilaya} onPick={(ll) => setD((x) => ({ ...x, lat: ll.lat, lng: ll.lng }))} />
+          <Picker value={d} center={d.lat != null ? [d.lat, d.lng] : [w.lat, w.lng]} home={[w.lat, w.lng]} wil={d.wilaya} invalid={err?.field === 'pin'} onPick={(ll) => { setErr(null); setD((x) => ({ ...x, lat: ll.lat, lng: ll.lng })) }} />
+          {err?.field === 'pin' && <span className="fld-err" role="alert" id="err_pin" tabIndex={-1}><Icon n="pin" s="sm" />{err.msg}</span>}
         </>}
 
         {step === 2 && <>
@@ -165,11 +169,10 @@ export default function Publish() {
             <span className="note" style={{ color: 'var(--beige-2)' }}>{t('smartNote', { n: est.n, w: wName(d.wilaya, lang) })}</span>
             <button className="btn gold" style={{ justifySelf: 'start', padding: '8px 12px' }} onClick={() => up('price', String(est.mid))}>{t('useIt')} · <span className="num">{money(est.mid, lang)}</span></button>
           </div>}
-          <div className="fld"><label htmlFor="dprice">{t('priceDA')}{d.deal === 'rent' ? ' ' + t('perMonth') : ''}</label>
-            <input id="dprice" className="inp num" inputMode="numeric" value={d.price ? fmt(String(d.price).replace(/\D/g, '')) : ''} placeholder={est ? fmt(est.mid) : ''} onChange={(e) => up('price', e.target.value.replace(/\D/g, ''))} /></div>
+          <div className="fld"><label htmlFor="d_price">{t('priceDA')}{d.deal === 'rent' ? ' ' + t('perMonth') : ''}</label>
+            <input id="d_price" className="inp num" dir="ltr" inputMode="numeric" aria-invalid={err?.field === 'price' || undefined} aria-describedby={err?.field === 'price' ? 'err_price' : undefined} value={d.price ? fmt(String(d.price).replace(/\D/g, '')) : ''} placeholder={est ? fmt(est.mid) : ''} onChange={(e) => up('price', e.target.value.replace(/\D/g, ''))} />{fieldErr('price')}</div>
         </>}
 
-        {err && <div className="err">{err}</div>}
         <div className="two" style={{ marginTop: 6 }}>
           {step > 0 ? <button className="btn ghost" onClick={() => setStep(step - 1)}>{t('prev')}</button> : <span />}
           {step < 4 ? <button className="btn pri" onClick={nextStep}>{t('next')}</button>

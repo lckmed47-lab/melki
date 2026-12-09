@@ -5,12 +5,12 @@ import { WILAYAS } from '../lib/geo.js'
 import { searchListings, loadFilters, saveFilters, DEFAULT_FILTERS } from '../lib/query.js'
 import Icon from '../components/Icon.jsx'
 import { Art } from '../components/Media.jsx'
-import { ListingCard, CompareBar, Loading, Empty } from '../components/UI.jsx'
+import { ListingCard, CompareBar, Loading, Empty, SkeletonCards } from '../components/UI.jsx'
 
 export default function Home() {
   const { t, lang, unread, user } = useApp()
   const nav = useNavigate()
-  const init = loadFilters()
+  const [init] = useState(loadFilters)
   const [wil, setWil] = useState(init.wilaya === 'all' ? 'Sidi Bel Abbès' : init.wilaya)
   const [type, setType] = useState(init.type)
   const [deal, setDeal] = useState(init.deal)
@@ -58,7 +58,7 @@ export default function Home() {
           </div>
           <div className="sec" style={{ marginTop: 20 }}><h2 className="disp">{t('popular')}</h2><button onClick={() => goSearch()}>{t('seeAll')} <Icon n="chev" s="sm flip" /></button></div>
           <div className="list">
-            {list === null ? <Loading /> : list.length ? list.slice(0, 6).map((p) => <ListingCard key={p.id} p={p} />) : <Empty>{t('noRes')}</Empty>}
+            {list === null ? <SkeletonCards /> : list.length ? list.slice(0, 6).map((p) => <ListingCard key={p.id} p={p} />) : <Empty>{t('noRes')}</Empty>}
           </div>
           <p className="note" style={{ textAlign: 'center', marginTop: 18 }}>{t('install')}</p>
         </div>

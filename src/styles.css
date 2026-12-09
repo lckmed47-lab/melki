@@ -324,3 +324,76 @@ input[type=range]{width:100%;accent-color:var(--navy)}
 
 /* keyboard focus on labels that wrap a visually hidden file input */
 label:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+
+/* =====================================================================
+   UI polish (UI UX Pro Max pass): touch targets, pressed feedback,
+   readable minimum text, frosted overlays, skeletons, gallery controls
+   ===================================================================== */
+:root{--ease:cubic-bezier(.2,.7,.2,1);--t-fast:150ms;--t-med:240ms}
+body{font-size:15px}
+/* minimum readable sizes (no body text under 12px) */
+.note,.cent,.stat small,.spec small,.splash .sub,.demo,.bub small{font-size:12px}
+.chip{font-size:12px;min-height:26px}
+.nav button{font-size:11.5px}
+/* touch targets: 44px for icon controls, 40px+ for chips with 8px gaps */
+.iconbtn{width:44px;height:44px}
+.round{width:44px;height:44px;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);border:1px solid rgba(255,255,255,.55);box-shadow:0 4px 14px -6px rgba(15,31,69,.45)}
+.opt{min-height:40px;padding:9px 14px;display:inline-flex;align-items:center;gap:6px}
+.opts{gap:8px}
+.nav button{min-height:52px;align-content:center}
+.btn{min-height:46px}
+.cat{min-height:76px}
+.tog{min-height:48px}
+.doc{min-height:48px}
+/* pressed + hover feedback, never shifting layout */
+button,.card,.mini,a.btn,label.btn,.filebtn{transition:transform var(--t-fast) var(--ease),background-color var(--t-fast),color var(--t-fast),box-shadow var(--t-med) var(--ease),opacity var(--t-fast)}
+button:not([disabled]):active,.card:active,.mini:active,label.btn:active,.filebtn:active{transform:scale(.97)}
+.card{cursor:pointer}
+@media (hover:hover){
+  .card:hover{box-shadow:0 14px 30px -16px rgba(15,31,69,.45)}
+  .btn.pri:hover{background:var(--navy-2)}
+  .opt:not([aria-pressed="true"]):hover,.cat:not([aria-pressed="true"]):hover{border-color:var(--gold)}
+  .mini:hover{box-shadow:0 8px 20px -14px rgba(15,31,69,.5)}
+}
+.btn[disabled]{opacity:.5;cursor:not-allowed;filter:grayscale(.3)}
+/* frosted navigation (glass layered on the brand navy) */
+.nav{background:rgba(15,31,69,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 -10px 30px -18px rgba(15,31,69,.6)}
+.nav button[aria-current="page"]::before{content:"";position:absolute;top:-8px;width:28px;height:3px;border-radius:3px;background:var(--gold)}
+.cmpbar{background:rgba(15,31,69,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.chip.deal,.chip.ver{box-shadow:0 2px 8px -4px rgba(15,31,69,.4)}
+/* listing cards: price per m² line and a calmer hierarchy */
+.card .ttl{font-size:15.5px}
+.pm2{font-size:12px;color:var(--muted);font-weight:600;margin-inline-start:6px}
+/* skeleton loading (stable layout, no spinner flash) */
+.skel{background:linear-gradient(90deg,#efe8dc 0%,#f7f2ea 40%,#efe8dc 80%);background-size:200% 100%;animation:shimmer 1.3s linear infinite;border-radius:10px}
+.skel-card{background:var(--white);border-radius:20px;overflow:hidden;box-shadow:0 6px 18px -12px rgba(15,31,69,.35)}
+.skel-card .skel-media{aspect-ratio:16/10;border-radius:0}
+.skel-card .skel-body{padding:14px;display:grid;gap:10px}
+@keyframes shimmer{to{background-position:-200% 0}}
+/* gallery controls */
+.gal-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2}
+.gal-nav.prev{inset-inline-start:12px}.gal-nav.next{inset-inline-end:12px}
+.gal-dots{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:2}
+.gal-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55)}
+.gal-dots i.on{background:var(--white);width:18px;border-radius:4px}
+.gallery{cursor:default}
+/* inline field errors */
+.fld-err{color:var(--bad);font-size:12.5px;font-weight:600;display:flex;gap:6px;align-items:center}
+.inp[aria-invalid="true"],.pickmap.invalid{border-color:var(--bad);box-shadow:0 0 0 3px var(--bad-bg)}
+/* section rhythm on detail page */
+.sheetbody{gap:18px}
+.box{padding:16px}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  button:active,.card:active,.mini:active{transform:none}
+}
+/* remaining small targets found on the home screen */
+.locbtn{min-height:44px}
+.locbtn select{min-height:40px}
+.searchbar{padding-block:6px}
+.searchbar input{min-height:40px}
+.searchbar .fbtn{width:40px;height:40px}
+.seg button{min-height:44px}
+.pillbtn{min-height:40px;padding-inline:16px}
+.sec button{min-height:40px;padding-inline:4px}
+.kv input{min-height:40px;width:64px;font-size:15px}

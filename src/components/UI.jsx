@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { useApp } from '../state.jsx'
 import Icon from './Icon.jsx'
 import { Cover } from './Media.jsx'
-import { money, title, place, statusCls } from '../lib/format.js'
+import { money, title, place, statusCls, fmt, cur } from '../lib/format.js'
 
 export function Price({ p }) {
   const { lang, t } = useApp()
@@ -34,7 +34,7 @@ export function ListingCard({ p }) {
         </div>
       </div>
       <div className="body">
-        <div className="price num"><Price p={p} /></div>
+        <div className="price num"><Price p={p} />{p.deal === 'sale' && <span className="pm2">· {fmt(p.price / p.area)} {cur(lang)}{t('perm2')}</span>}</div>
         <div className="ttl">{title(p, t, lang)}</div>
         <div className="meta"><span><Icon n="pin" s="sm" />{place(p, lang)}</span></div>
         <div className="meta num">
@@ -121,6 +121,19 @@ export function CompareBar() {
 
 export function Empty({ icon = 'search', children }) {
   return <div className="empty"><Icon n={icon} s="lg" />{children}</div>
+}
+
+export function SkeletonCards({ n = 3 }) {
+  const { t } = useApp()
+  return (
+    <div className="list" aria-busy="true" aria-label={t('loading')}>
+      {Array.from({ length: n }, (_, i) => (
+        <div key={i} className="skel-card" aria-hidden="true">
+          <div className="skel skel-media" />
+          <div className="skel-body"><div className="skel" style={{ height: 22, width: '45%' }} /><div className="skel" style={{ height: 16, width: '70%' }} /><div className="skel" style={{ height: 14, width: '55%' }} /></div>
+        </div>))}
+    </div>
+  )
 }
 
 export function Loading() {
