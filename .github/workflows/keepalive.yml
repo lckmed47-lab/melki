@@ -13,7 +13,7 @@ jobs:
       - name: Read one public listing
         run: |
           code=$(curl -s -o /dev/null -w "%{http_code}" \
-            "https://gsvpqhimyyvbwbhndixy.supabase.co/rest/v1/listings?select=id&limit=1" \
-            -H "apikey: sb_publishable_Xtfqi-rG4EzVTpJ_uqpRwg_Z9J7I5bL")
+            "https://qbhqtkxpqjdqctmqnmza.supabase.co/rest/v1/listings?select=id&limit=1" \
+            -H "apikey: sb_publishable_R40GPTxIXrz4D_WFnuVGdQ_OJRi5Eq1" -H "Accept-Profile: melki")
           echo "HTTP $code"
           test "$code" = "200"

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
 import { useApp } from '../state.jsx'
-import { supabase } from '../lib/supabase.js'
+import { supabase, APP_ID } from '../lib/supabase.js'
 import { Bar } from '../components/UI.jsx'
 import { LOGO } from '../components/Media.jsx'
 
@@ -33,7 +33,7 @@ export default function Auth() {
         let role = 'seeker'; try { role = localStorage.getItem('melki:wantRole') || 'seeker' } catch { /* ignore */ }
         const { data, error } = await supabase.auth.signUp({
           email: form.email.trim(), password: form.pw,
-          options: { data: { full_name: form.name.trim(), role, lang }, emailRedirectTo: window.location.origin + window.location.pathname },
+          options: { data: { full_name: form.name.trim(), role, lang, app: APP_ID }, emailRedirectTo: window.location.origin + window.location.pathname },
         })
         if (error) throw error
         if (!data.session) { setMsg({ ok: true, text: t('checkEmail') }); setMode('in') }

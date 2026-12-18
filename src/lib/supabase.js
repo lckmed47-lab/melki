@@ -3,11 +3,16 @@ import { compressImage } from './image.js'
 
 // Public values: the publishable key is designed to ship in the browser.
 // Data is protected by row-level security policies in supabase/migrations.
-export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'https://gsvpqhimyyvbwbhndixy.supabase.co'
-export const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_KEY || 'sb_publishable_Xtfqi-rG4EzVTpJ_uqpRwg_Z9J7I5bL'
+export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'https://qbhqtkxpqjdqctmqnmza.supabase.co'
+export const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_KEY || 'sb_publishable_R40GPTxIXrz4D_WFnuVGdQ_OJRi5Eq1'
+
+// مشروع Supabase موحّد يستضيف عدة تطبيقات: كل بيانات MELKI في schema خاصة بها (melki) فقط.
+export const APP_ID = 'melki'
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },
+  db: { schema: APP_ID },
+  // مفتاح جلسة خاص بالتطبيق: لا تختلط الجلسات مع تطبيقات أخرى على النطاق نفسه
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce', storageKey: 'sb-melki-auth' },
 })
 
 // Demo photos ship with the site (public/demo/); user photos live in Supabase Storage.

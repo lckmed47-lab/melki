@@ -28,7 +28,7 @@ export default function Chat() {
       return [...(data || []), ...cur.filter((m) => !seen.has(m.id))]
     }))
     const ch = supabase.channel('chat-' + id)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${id}` },
+      .on('postgres_changes', { event: 'INSERT', schema: 'melki', table: 'messages', filter: `conversation_id=eq.${id}` },
         (payload) => setMsgs((m) => (m.some((x) => x.id === payload.new.id) ? m : [...m, payload.new])))
       .subscribe()
     return () => { live = false; supabase.removeChannel(ch) }

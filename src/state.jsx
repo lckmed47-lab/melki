@@ -71,7 +71,7 @@ export function AppProvider({ children }) {
     let live = true
     supabase.from('favorites').select('listing_id').then(({ data }) => { if (live) { setFavs(new Set((data || []).map((r) => r.listing_id))); setFavsReady(true) } })
     const ch = supabase.channel('notif-' + uid)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${uid}` }, () => refreshUnread())
+      .on('postgres_changes', { event: 'INSERT', schema: 'melki', table: 'notifications', filter: `user_id=eq.${uid}` }, () => refreshUnread())
       .subscribe()
     return () => { live = false; supabase.removeChannel(ch) }
   }, [uid, session === undefined, refreshProfile, refreshUnread]) // eslint-disable-line react-hooks/exhaustive-deps -- rerun only when the signed-in user changes
