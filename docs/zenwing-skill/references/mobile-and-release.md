@@ -19,6 +19,12 @@ Keep the brand mark as `public/logo.svg` (vector). `scripts/make-icons.sh` uses 
 - Stable download link for users: `https://github.com/<owner>/<repo>/releases/latest/download/<file>.apk`.
 - A permanent signing key needs the user's OK (creating it and storing secrets was blocked by the permission classifier once): generate a PKCS12 with `openssl`, keep a private backup folder outside the repo, store base64 + password + alias with `gh secret set`. Until then the debug key is used and users may need to uninstall before updating.
 
+### Updates without a new APK (do this from the first release)
+- In `capacitor.config.json` set `"server": { "url": "https://<app>.surge.sh/app/", "errorPath": "offline.html" }` and ship `public/offline.html` (logo, "no internet", retry button that reloads the URL, auto-retry on the `online` event).
+- The APK then opens the live site: every `npm run deploy:surge` reaches Android at once, like the iPhone PWA. Capacitor still injects its bridge (back button, App plugin) because the page is on the server.url host.
+- A new APK (tag `v*`) is only needed for native changes: icon, name, plugins, permissions. Bump `versionCode`/`versionName` in `android/app/build.gradle` each time.
+- Users who installed an APK from before this change must download it once more.
+
 ## Free hosting and domains
 - GitHub Pages: repo must be public on the free plan; enable with `gh api -X POST repos/<o>/<r>/pages -f build_type=workflow`, deploy workflow with `actions/upload-pages-artifact` + `actions/deploy-pages`.
 - surge.sh: free `<name>.surge.sh`. Check a name is free with `curl -o /dev/null -w '%{http_code}' https://<name>.surge.sh` (404 = free). The account is created by the user the first time they run the deploy command (email + password prompt). On Windows give them **`npm.cmd run deploy:surge`** in **cmd** or the VS Code terminal (old PowerShell blocks `npm.ps1` and doesn't accept surge's prompt). After that the login is stored and the agent can redeploy with `npx --yes surge@0.24.6 site <name>.surge.sh < /dev/null`.
