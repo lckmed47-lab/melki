@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MELKI</title>
+<style>
+  html,body{margin:0;height:100%;background:#0f1f45;color:#f5ecdc;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+  main{min-height:100%;display:grid;place-content:center;gap:14px;text-align:center;padding:24px}
+  img{width:96px;height:96px;margin:0 auto}
+  h1{margin:0;font-size:20px}
+  p{margin:0;opacity:.8;line-height:1.7;font-size:14px}
+  button{margin-top:8px;border:0;border-radius:14px;padding:14px 22px;font-size:16px;font-weight:700;background:#c9a46a;color:#0f1f45}
+</style>
+</head>
+<body>
+<main>
+  <img src="logo.svg" alt="MELKI">
+  <h1>لا يوجد اتصال بالإنترنت</h1>
+  <p>تحقّق من الإنترنت ثم أعد المحاولة.<br>Pas de connexion internet · No internet connection</p>
+  <button onclick="location.href='https://melki.surge.sh/app/'">إعادة المحاولة · Réessayer</button>
+</main>
+<script>addEventListener('online', function () { location.href = 'https://melki.surge.sh/app/' })</script>
+</body>
+</html>

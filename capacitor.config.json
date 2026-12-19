@@ -2,6 +2,10 @@
   "appId": "dz.melki.app",
   "appName": "MELKI",
   "webDir": "dist",
+  "server": {
+    "url": "https://melki.surge.sh/app/",
+    "errorPath": "offline.html"
+  },
   "android": {
     "backgroundColor": "#0f1f45",
     "allowMixedContent": false
