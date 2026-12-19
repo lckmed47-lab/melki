@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useApp } from '../state.jsx'
 import { supabase } from '../lib/supabase.js'
 import { wName, nearbyAmenities } from '../lib/geo.js'
-import { money, fmt, cur, centimes, title, place, dfmt, legal, DOC_KEYS, priceVerdict, verdictCls, initials, dist, isoDay } from '../lib/format.js'
+import { money, fmt, cur, centimes, title, place, dfmt, legal, DOC_KEYS, priceVerdict, verdictCls, initials, dist, isoDay, periodKey } from '../lib/format.js'
 import { LISTING_COLS, estimateFor } from '../lib/query.js'
 import Icon from '../components/Icon.jsx'
 import { Gallery } from '../components/Media.jsx'
@@ -49,7 +49,7 @@ export function EstimateBox({ p, e }) {
         <span className="pin" style={{ [side]: `calc(${pos(p.price)}% - 2px)` }} />
         <span className="mk num" style={{ [side]: pos(p.price) + '%' }}>{t('listed')}</span>
       </div>
-      <div className="rl num"><span>≈ {fmt(e.m2)} {cur(lang)}{t('perm2')}</span><span>{p.deal === 'rent' ? t('perMonth') : ''}</span></div>
+      <div className="rl num"><span>≈ {fmt(e.m2)} {cur(lang)}{t('perm2')}</span><span>{periodKey(p) ? t(periodKey(p)) : ''}</span></div>
       <div className="note">{t('smartNote', { n: e.n, w: wName(p.wilaya, lang) })}</div>
     </div>
   )
@@ -58,7 +58,9 @@ export function EstimateBox({ p, e }) {
 function CostBox({ p }) {
   const { t, lang } = useApp()
   // keep what the user types ("2," or "") and parse only for the maths
-  const [raw, setRaw] = useState({ reg: '5', pub: '1', notary: '1', agency: '0', adv: '12', dep: '1', lease: 15000 })
+  const per = p.deal === 'rent' ? p.rent_period || 'month' : null
+  const [raw, setRaw] = useState(() => ({ reg: '5', pub: '1', notary: '1', agency: '0',
+    ...(per === 'day' ? { adv: '7', dep: '0', lease: 0 } : per === 'year' ? { adv: '1', dep: '0', lease: 15000 } : { adv: '12', dep: '1', lease: 15000 }) }))
   const c = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, parseFloat(String(v).replace(',', '.')) || 0]))
   const inp = (k, label) => <input inputMode="decimal" value={raw[k]} aria-label={label} onChange={(e) => setRaw({ ...raw, [k]: e.target.value.replace(/[^0-9.,]/g, '') })} />
   let rows
@@ -70,10 +72,11 @@ function CostBox({ p }) {
       <span style={{ color: 'var(--muted)' }}>{t('withPrice')}</span><span className="v num">{money(total + p.price, lang)}</span></>
   } else {
     const adv = p.price * c.adv, dep = p.price * c.dep
-    rows = <><span>{t('advance')} {inp('adv', t('advance'))}</span><span className="v num">{money(adv, lang)}</span>
-      <span>{t('deposit')} {inp('dep', t('deposit'))}</span><span className="v num">{money(dep, lang)}</span>
-      <span>{t('lease')}</span><span className="v num">{money(c.lease, lang)}</span>
-      <span className="tot">{t('firstPay')}</span><span className="v tot num">{money(adv + dep + c.lease, lang)}</span></>
+    const [la, ld] = per === 'day' ? ['stayDays', 'depositD'] : per === 'year' ? ['advanceY', 'depositY'] : ['advance', 'deposit']
+    rows = <><span>{t(la)} {inp('adv', t(la))}</span><span className="v num">{money(adv, lang)}</span>
+      <span>{t(ld)} {inp('dep', t(ld))}</span><span className="v num">{money(dep, lang)}</span>
+      {per !== 'day' && <><span>{t('lease')}</span><span className="v num">{money(c.lease, lang)}</span></>}
+      <span className="tot">{t(per === 'day' ? 'stayTotal' : 'firstPay')}</span><span className="v tot num">{money(adv + dep + c.lease, lang)}</span></>
   }
   return <div className="box"><h3><Icon n="doc" />{t('costs')}</h3><div className="kv">{rows}</div><div className="note">{t('costNote')}</div></div>
 }

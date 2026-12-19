@@ -16,3 +16,7 @@ export const verdictCls = (v) => (v === 'within' ? 'ok' : v === 'above' ? 'warn'
 export const initials = (name = '') => name.split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0].toUpperCase()).join('') || '?'
 export const dist = (m) => (m == null ? null : m >= 1000 ? (m / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(m / 10) * 10 + ' m')
 export const isoDay = (d) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}` }
+
+// rent can be per day, per month or per year; sale has no period
+export const RENT_PERIODS = ['day', 'month', 'year']
+export const periodKey = (p) => (p.deal === 'rent' ? { day: 'perDay', year: 'perYear' }[p.rent_period] || 'perMonth' : null)

@@ -1,7 +1,7 @@
 import { supabase } from './supabase.js'
 
 export const LISTING_COLS = '*, owner:profiles!listings_owner_id_fkey(id, full_name, id_status, created_at)'
-export const DEFAULT_FILTERS = { wilaya: 'all', commune: 'all', deal: 'sale', type: 'all', budget: 0, areaMin: 0, roomsMin: 0, floorMax: -1, elevator: false, garage: false, condition: 'all', facilities: false, verified: false }
+export const DEFAULT_FILTERS = { wilaya: 'all', commune: 'all', deal: 'sale', rentPeriod: 'all', type: 'all', budget: 0, areaMin: 0, roomsMin: 0, floorMax: -1, elevator: false, garage: false, condition: 'all', facilities: false, verified: false }
 
 export function loadFilters() {
   try { return { ...DEFAULT_FILTERS, ...JSON.parse(sessionStorage.getItem('melki:filters') || '{}') } } catch { return { ...DEFAULT_FILTERS } }
@@ -13,8 +13,9 @@ export async function searchListings(f, text = '', limit = 60) {
   if (f.wilaya && f.wilaya !== 'all') q = q.eq('wilaya', f.wilaya)
   if (f.commune && f.commune !== 'all') q = q.eq('commune', f.commune)
   if (f.deal) q = q.eq('deal', f.deal)
+  if (f.deal === 'rent' && f.rentPeriod && f.rentPeriod !== 'all') q = q.eq('rent_period', f.rentPeriod)
   if (f.type && f.type !== 'all') q = q.eq('type', f.type)
-  if (f.budget) q = q.lte('price', f.budget)
+  if (f.budget && (f.deal !== 'rent' || (f.rentPeriod && f.rentPeriod !== 'all'))) q = q.lte('price', f.budget)
   if (f.areaMin) q = q.gte('area', f.areaMin)
   if (f.roomsMin) q = q.gte('rooms', f.roomsMin)
   if (f.floorMax >= 0) q = q.lte('floor', f.floorMax)
@@ -35,7 +36,7 @@ export async function estimateFor(p, excludeId = null) {
   const { data, error } = await supabase.rpc('price_estimate', {
     p_wilaya: p.wilaya, p_type: p.type, p_deal: p.deal, p_area: Number(p.area) || 1,
     p_condition: p.condition, p_floor: Number(p.floor) || 0, p_elevator: !!p.elevator, p_garage: !!p.garage,
-    p_docs: p.docs || {}, p_exclude: excludeId,
+    p_docs: p.docs || {}, p_exclude: excludeId, p_period: p.deal === 'rent' ? p.rent_period || 'month' : 'month',
   })
   if (error) throw error
   return data

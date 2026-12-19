@@ -3,11 +3,12 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { useApp } from '../state.jsx'
 import Icon from './Icon.jsx'
 import { Cover } from './Media.jsx'
-import { money, title, place, statusCls, fmt, cur } from '../lib/format.js'
+import { money, title, place, statusCls, fmt, cur, periodKey } from '../lib/format.js'
 
 export function Price({ p }) {
   const { lang, t } = useApp()
-  return <>{money(p.price, lang)}{p.deal === 'rent' && <small> {t('perMonth')}</small>}</>
+  const pk = periodKey(p)
+  return <>{money(p.price, lang)}{pk && <small> {t(pk)}</small>}</>
 }
 
 export function StatusChip({ s }) {

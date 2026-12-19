@@ -3,18 +3,20 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useApp } from '../state.jsx'
 import { supabase } from '../lib/supabase.js'
 import { WILAYAS, wilaya, wName } from '../lib/geo.js'
-import { fmt, money } from '../lib/format.js'
+import { fmt, money, RENT_PERIODS } from '../lib/format.js'
 import { searchListings, loadFilters, saveFilters, DEFAULT_FILTERS } from '../lib/query.js'
 import Icon from '../components/Icon.jsx'
 import { Bar, ListingCard, CompareBar, Sheet, Loading, Empty, SkeletonCards, Toggle, Opt } from '../components/UI.jsx'
 
 export function FiltersForm({ f, setF }) {
   const { t, lang } = useApp()
-  const up = (k, v) => setF({ ...f, [k]: v, ...(k === 'wilaya' ? { commune: 'all' } : {}), ...(k === 'deal' ? { budget: 0 } : {}) })
+  const up = (k, v) => setF({ ...f, [k]: v, ...(k === 'wilaya' ? { commune: 'all' } : {}), ...(k === 'deal' || k === 'rentPeriod' ? { budget: 0 } : {}) })
   const w = wilaya(f.wilaya)
   return (
     <>
       <div className="seg" style={{ margin: 0 }}>{['sale', 'rent'].map((d) => <button type="button" key={d} aria-pressed={f.deal === d} onClick={() => up('deal', d)}>{t(d)}</button>)}</div>
+      {f.deal === 'rent' && <div className="fld"><span className="lbl">{t('rentPeriod')}</span><div className="opts">
+        {['all', ...RENT_PERIODS].map((k) => <Opt key={k} on={(f.rentPeriod || 'all') === k} onClick={() => up('rentPeriod', k)}>{k === 'all' ? t('allPeriods') : t('p_' + k)}</Opt>)}</div></div>}
       <div className="two">
         <div className="fld"><label htmlFor="fw">{t('wilaya')}</label>
           <select id="fw" className="inp" value={f.wilaya} onChange={(e) => up('wilaya', e.target.value)}>
@@ -27,9 +29,9 @@ export function FiltersForm({ f, setF }) {
       </div>
       <div className="fld"><span className="lbl">{t('type')}</span><div className="opts">
         {[['all', 'all'], ['apt', 'apts'], ['shop', 'shops'], ['villa', 'villas']].map(([k, l]) => <Opt key={k} on={f.type === k} onClick={() => up('type', k)}>{t(l)}</Opt>)}</div></div>
-      <div className="fld"><span className="lbl">{t('budget')}</span><div className="opts">
+      {(f.deal === 'sale' || (f.rentPeriod && f.rentPeriod !== 'all')) && <div className="fld"><span className="lbl">{t('budget')}</span><div className="opts">
         <Opt on={!f.budget} onClick={() => up('budget', 0)}>{t('any')}</Opt>
-        {(f.deal === 'sale' ? [8e6, 15e6, 25e6, 40e6, 70e6] : [30000, 50000, 80000, 150000]).map((v) => <Opt key={v} on={f.budget === v} onClick={() => up('budget', v)}>≤ {fmt(v)}</Opt>)}</div></div>
+        {(f.deal === 'sale' ? [8e6, 15e6, 25e6, 40e6, 70e6] : f.rentPeriod === 'day' ? [3000, 5000, 8000, 15000] : f.rentPeriod === 'year' ? [400000, 600000, 1e6, 1.8e6] : [30000, 50000, 80000, 150000]).map((v) => <Opt key={v} on={f.budget === v} onClick={() => up('budget', v)}>≤ {fmt(v)}</Opt>)}</div></div>}
       <div className="fld"><span className="lbl">{t('areaMin')}</span><div className="opts">
         {[0, 60, 90, 120, 200].map((v) => <Opt key={v} on={f.areaMin === v} onClick={() => up('areaMin', v)}>{v ? v + ' m²' : t('any')}</Opt>)}</div></div>
       <div className="fld"><span className="lbl">{t('roomsMin')}</span><div className="opts">
@@ -49,7 +51,7 @@ export function FiltersForm({ f, setF }) {
 }
 
 export function filterSummary(f, t, lang) {
-  return [t(f.deal), f.type !== 'all' ? t(f.type) : null, f.wilaya !== 'all' ? wName(f.wilaya, lang) : null, f.commune !== 'all' ? f.commune : null,
+  return [t(f.deal), f.deal === 'rent' && f.rentPeriod && f.rentPeriod !== 'all' ? t('p_' + f.rentPeriod) : null, f.type !== 'all' ? t(f.type) : null, f.wilaya !== 'all' ? wName(f.wilaya, lang) : null, f.commune !== 'all' ? f.commune : null,
     f.roomsMin ? `${f.roomsMin}+ ${t('rooms')}` : null, f.areaMin ? `≥ ${f.areaMin} m²` : null, f.budget ? '≤ ' + money(f.budget, lang) : null,
     f.verified ? t('verified') : null, f.facilities ? t('facilities') : null].filter(Boolean)
 }

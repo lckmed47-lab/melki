@@ -5,12 +5,12 @@ import L from 'leaflet'
 import { useApp } from '../state.jsx'
 import { supabase, uploadFile, photoUrl } from '../lib/supabase.js'
 import { WILAYAS, wilaya, wName } from '../lib/geo.js'
-import { money, fmt, legal, DOC_KEYS } from '../lib/format.js'
+import { money, fmt, legal, DOC_KEYS, RENT_PERIODS, periodKey } from '../lib/format.js'
 import { estimateFor } from '../lib/query.js'
 import Icon from '../components/Icon.jsx'
 import { Bar, Loading, Toggle, Opt } from '../components/UI.jsx'
 
-const EMPTY = { type: 'apt', deal: 'sale', wilaya: 'Sidi Bel Abbès', commune: 'Centre-ville', address: '', lat: null, lng: null, area: 100, rooms: 3, baths: 1, floor: 1, elevator: false, garage: false, condition: 'ready', facilities: false, docs: { livret: false, acte: false, permis: false, conf: false, seing: false, files: {} }, photos: [], price: '', description: '' }
+const EMPTY = { type: 'apt', deal: 'sale', rent_period: 'month', wilaya: 'Sidi Bel Abbès', commune: 'Centre-ville', address: '', lat: null, lng: null, area: 100, rooms: 3, baths: 1, floor: 1, elevator: false, garage: false, condition: 'ready', facilities: false, docs: { livret: false, acte: false, permis: false, conf: false, seing: false, files: {} }, photos: [], price: '', description: '' }
 const pinIcon = L.divIcon({ className: '', html: '<span style="display:block;width:22px;height:22px;border-radius:50% 50% 50% 0;background:#0f1f45;border:3px solid #e8d4b4;transform:translate(-50%,-100%) rotate(-45deg)"></span>', iconSize: [0, 0] })
 
 function Clicks({ onPick }) { useMapEvents({ click: (e) => onPick(e.latlng) }); return null }
@@ -60,7 +60,7 @@ export default function Publish() {
     setEst(null)
     estimateFor({ ...d, docs: d.docs }, id ? Number(id) : null).then((e) => live && setEst(e)).catch(() => {})
     return () => { live = false }
-  }, [step, d?.area, d?.type, d?.deal, d?.wilaya]) // eslint-disable-line
+  }, [step, d?.area, d?.type, d?.deal, d?.rent_period, d?.wilaya]) // eslint-disable-line
 
   if (!d) return <Loading />
   const up = (k, v) => { if (err?.field === k) setErr(null); setD((x) => ({ ...x, [k]: v, ...(k === 'wilaya' ? { commune: wilaya(v).communes[0][0], lat: null, lng: null } : {}) })) }
@@ -97,7 +97,7 @@ export default function Publish() {
     if (report(validStep())) return
     setBusy(true)
     const row = {
-      owner_id: user.id, type: d.type, deal: d.deal, wilaya: d.wilaya, commune: d.commune, address: d.address, lat: d.lat, lng: d.lng,
+      owner_id: user.id, type: d.type, deal: d.deal, rent_period: d.deal === 'rent' ? d.rent_period : 'month', wilaya: d.wilaya, commune: d.commune, address: d.address, lat: d.lat, lng: d.lng,
       area: Number(d.area), rooms: d.type === 'shop' ? 0 : Number(d.rooms) || 0, baths: Number(d.baths) || 1, floor: d.type === 'apt' ? Number(d.floor) || 0 : 0,
       elevator: d.type === 'apt' && d.elevator, garage: d.garage, condition: d.condition, facilities: d.facilities,
       price: Number(String(d.price).replace(/\D/g, '')), description: d.description, docs: d.docs, photos: d.photos,
@@ -118,6 +118,8 @@ export default function Publish() {
 
         {step === 0 && <>
           <div className="seg" style={{ margin: 0 }}>{['sale', 'rent'].map((x) => <button key={x} aria-pressed={d.deal === x} onClick={() => up('deal', x)}>{t(x)}</button>)}</div>
+          {d.deal === 'rent' && <div className="fld"><span className="lbl">{t('rentPeriod')}</span>
+            <div className="seg" style={{ margin: 0 }}>{RENT_PERIODS.map((x) => <button key={x} aria-pressed={d.rent_period === x} onClick={() => up('rent_period', x)}>{t('p_' + x)}</button>)}</div></div>}
           <div className="cats" style={{ gridTemplateColumns: 'repeat(3,1fr)' }}>{[['apt', 'building'], ['shop', 'store'], ['villa', 'villa']].map(([k, ic]) => <button key={k} className="cat" aria-pressed={d.type === k} onClick={() => up('type', k)}><Icon n={ic} s="lg" />{t(k)}</button>)}</div>
         </>}
 
@@ -169,7 +171,7 @@ export default function Publish() {
             <span className="note" style={{ color: 'var(--beige-2)' }}>{t('smartNote', { n: est.n, w: wName(d.wilaya, lang) })}</span>
             <button className="btn gold" style={{ justifySelf: 'start', padding: '8px 12px' }} onClick={() => up('price', String(est.mid))}>{t('useIt')} · <span className="num">{money(est.mid, lang)}</span></button>
           </div>}
-          <div className="fld"><label htmlFor="d_price">{t('priceDA')}{d.deal === 'rent' ? ' ' + t('perMonth') : ''}</label>
+          <div className="fld"><label htmlFor="d_price">{t('priceDA')}{periodKey(d) ? ' ' + t(periodKey(d)) : ''}</label>
             <input id="d_price" className="inp num" dir="ltr" inputMode="numeric" aria-invalid={err?.field === 'price' || undefined} aria-describedby={err?.field === 'price' ? 'err_price' : undefined} value={d.price ? fmt(String(d.price).replace(/\D/g, '')) : ''} placeholder={est ? fmt(est.mid) : ''} onChange={(e) => up('price', e.target.value.replace(/\D/g, ''))} />{fieldErr('price')}</div>
         </>}
 

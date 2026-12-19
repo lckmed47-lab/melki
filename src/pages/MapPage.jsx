@@ -10,7 +10,7 @@ import Icon from '../components/Icon.jsx'
 import { Mini, CompareBar } from '../components/UI.jsx'
 
 const AMC = { school: '#2b5bb8', uni: '#6b3fa0', hospital: '#b3261e', transport: '#1f7a4d', market: '#a8834a' }
-const short = (p) => (p.deal === 'sale' ? (p.price >= 1e6 ? (p.price / 1e6).toFixed(p.price >= 1e7 ? 0 : 1).replace('.', ',') + ' M' : fmt(p.price)) : fmt(p.price / 1000) + ' k/m')
+const short = (p) => (p.deal === 'sale' ? (p.price >= 1e6 ? (p.price / 1e6).toFixed(p.price >= 1e7 ? 0 : 1).replace('.', ',') + ' M' : fmt(p.price)) : p.rent_period === 'day' ? fmt(p.price) + '/j' : fmt(p.price / 1000) + (p.rent_period === 'year' ? ' k/an' : ' k/m'))
 const pinIcon = (p, sel) => L.divIcon({ className: '', html: `<span class="ppin ${sel ? 'sel' : ''}">${short(p)}</span>`, iconSize: [0, 0], iconAnchor: [0, 0] })
 const amenIcon = (k) => L.divIcon({ className: '', html: `<span style="display:block;width:16px;height:16px;border-radius:50%;background:${AMC[k]};border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);transform:translate(-50%,-50%)"></span>`, iconSize: [0, 0] })
 
